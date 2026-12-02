@@ -385,14 +385,42 @@ function SetPhraseEmote(categoryData, index, emote)
     end
 end
 
+local function NormalizeWildcardTerm(term)
+    if type(term) ~= "string" then return "" end
+    return string.gsub(term, "^%s*(.-)%s*$", "%1")
+end
+
+local function GetNoTargetWildcard()
+    local terms = type(RandomDialogRPDB.wildcardTerms) == "table"
+        and RandomDialogRPDB.wildcardTerms or {}
+    local defaultTerm = NormalizeWildcardTerm(terms.default)
+    if defaultTerm == "" then defaultTerm = "friend" end
+
+    local modifier
+    if IsShiftKeyDown and IsShiftKeyDown() then
+        modifier = "shift"
+    elseif IsControlKeyDown and IsControlKeyDown() then
+        modifier = "ctrl"
+    elseif IsAltKeyDown and IsAltKeyDown() then
+        modifier = "alt"
+    end
+
+    local modifierTerm = modifier and terms[modifier]
+    if type(modifierTerm) == "string" then
+        modifierTerm = NormalizeWildcardTerm(modifierTerm)
+        if modifierTerm ~= "" then return modifierTerm end
+    end
+    return defaultTerm
+end
+
 function GetTargetName()
-    if not UnitExists("target") then return "friend" end
+    if not UnitExists("target") then return GetNoTargetWildcard() end
     if UnitFullName then
         local name = UnitFullName("target")
         if name and name ~= "" then return name end
     end
     local targetName = UnitName("target")
-    if not targetName or targetName == "" then return "friend" end
+    if not targetName or targetName == "" then return GetNoTargetWildcard() end
     return string.match(targetName, "^[^-]+") or targetName
 end
 

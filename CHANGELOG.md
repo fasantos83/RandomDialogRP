@@ -1,3 +1,15 @@
+## 4.2.1 - 2026-12-02
+
+### Added
+
+- Added a Wildcards tab for configuring a profile's no-target term and
+  optional Shift, Ctrl, and Alt alternatives.
+
+### Changed
+
+- Reordered the phrase manager tabs to Phrases, Wheel, Wildcards, and Settings.
+- Updated the tutorial with wildcard configuration instructions.
+
 ## 4.2.0 - 2026-11-26
 
 ### Added

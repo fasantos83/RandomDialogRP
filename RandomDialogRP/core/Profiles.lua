@@ -31,7 +31,8 @@ function RandomDialogRP_Profiles.EnsureStore()
             rpClass = RandomDialogRPDB.rpClass,
             activePersonality = RandomDialogRPDB.activePersonality,
             emoteWheelMode = RandomDialogRPDB.emoteWheelMode,
-            emoteWheel = RandomDialogRPDB.emoteWheel
+            emoteWheel = RandomDialogRPDB.emoteWheel,
+            wildcardTerms = RandomDialogRPDB.wildcardTerms
         }
         RandomDialogRPDB.profiles = {
             Default = {
@@ -91,6 +92,14 @@ function RandomDialogRP_Profiles.Activate(profileName)
     end
     profile.settings.emoteWheel = profile.settings.emoteWheel or { categories = {} }
     profile.settings.emoteWheel.categories = profile.settings.emoteWheel.categories or {}
+    if type(profile.settings.wildcardTerms) ~= "table" then
+        profile.settings.wildcardTerms = {}
+    end
+    local wildcardTerms = profile.settings.wildcardTerms
+    if type(wildcardTerms.default) ~= "string" then wildcardTerms.default = "friend" end
+    for _, modifier in ipairs({ "shift", "ctrl", "alt" }) do
+        if type(wildcardTerms[modifier]) ~= "string" then wildcardTerms[modifier] = "" end
+    end
 
     profile.custom = profile.custom or {}
     profile.name = profile.name or profileName
@@ -104,6 +113,7 @@ function RandomDialogRP_Profiles.Activate(profileName)
     RandomDialogRPDB.activePersonality = profile.settings.activePersonality
     RandomDialogRPDB.emoteWheelMode = profile.settings.emoteWheelMode
     RandomDialogRPDB.emoteWheel = profile.settings.emoteWheel
+    RandomDialogRPDB.wildcardTerms = wildcardTerms
 
     currentClass = profile.settings.rpClass
     currentPersonality = profile.settings.activePersonality
@@ -137,6 +147,7 @@ function RandomDialogRP_Profiles.SaveActive()
         profile.settings.activePersonality = RandomDialogRPDB.activePersonality
         profile.settings.emoteWheelMode = RandomDialogRPDB.emoteWheelMode
         profile.settings.emoteWheel = RandomDialogRPDB.emoteWheel
+        profile.settings.wildcardTerms = RandomDialogRPDB.wildcardTerms
         profile.custom = RandomDialogRP_CustomDB
     end
 end

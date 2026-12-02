@@ -46,8 +46,15 @@ RandomDialogRP_Locales = {
         phrasesTab = "Phrases",
         categoriesTab = "Categories",
         settingsTab = "Settings",
+        wildcardTab = "Wildcards",
         phraseLabel = "Phrase:",
-        phrasePlaceholderTooltip = "Use %s in a phrase as a placeholder for your target's name. With no target, it becomes 'friend'.",
+        phrasePlaceholderTooltip = "Use %s in a phrase as a placeholder for your target's name. Without a target, your configured default or modifier-specific word is used.",
+        wildcardSettingsTitle = "No-target wildcards",
+        wildcardSettingsHint = "Used for %s when you have no target. Hold a modifier while clicking an action to use its alternative. Blank alternatives use the default; if several modifiers are held, priority is Shift > Ctrl > Alt.",
+        wildcardDefaultLabel = "No modifier:",
+        wildcardShiftLabel = "Shift:",
+        wildcardCtrlLabel = "Ctrl:",
+        wildcardAltLabel = "Alt:",
         noEmote = "No emote",
         unsupportedEmote = "Emote %s is not supported by this client. Choose another emote in the phrase or Wheel tab.",
         restrictedEmote = "Emote %s is restricted for your character.",
@@ -123,7 +130,7 @@ RandomDialogRP_Locales = {
             .. "- Class phrases are shared across races. If no class phrases exist, race phrases are used instead.\n\n"
             .. "|cffffd100Writing and editing phrases|r\n"
             .. "- Open Settings > Phrases to add, edit, search, or delete phrases for a personality and category. The editor's race and class selections are separate from the main panel.\n"
-            .. "- Use %s for the target's name: \"Hello, %s!\" becomes \"Hello, Lysa!\" when targeting Lysa, or \"Hello, friend!\" without a target.\n"
+            .. "- Use %s for the target's name: \"Hello, %s!\" becomes \"Hello, Lysa!\" when targeting Lysa, or \"Hello, friend!\" without a target by default. Configure no-target words and Shift/Ctrl/Alt variants in the Wildcards tab.\n"
             .. "- Use the emote picker beside a phrase to choose an emote or select No emote.\n\n"
             .. "|cffffd100Emote wheel|r\n"
             .. "- Bind Toggle Emote Wheel under RandomDialogRP in Key Bindings. Press the binding to open or close the wheel; Escape or clicking outside it also closes it.\n"
@@ -205,8 +212,15 @@ RandomDialogRP_Locales = {
         phrasesTab = "Frases",
         categoriesTab = "Categorias",
         settingsTab = "Configurações",
+        wildcardTab = "Termos",
         phraseLabel = "Frase:",
-        phrasePlaceholderTooltip = "Use %s na frase como espaço reservado para o nome do alvo. Sem alvo, será substituído por 'friend'.",
+        phrasePlaceholderTooltip = "Use %s na frase como espaço reservado para o nome do alvo. Sem alvo, será usado o termo padrão ou o termo configurado para o modificador.",
+        wildcardSettingsTitle = "Termos sem alvo",
+        wildcardSettingsHint = "Usado para %s quando não há alvo. Segure um modificador ao clicar em uma ação para usar seu termo. Campos vazios usam o padrão; com vários modificadores, a prioridade é Shift > Ctrl > Alt.",
+        wildcardDefaultLabel = "Sem modificador:",
+        wildcardShiftLabel = "Shift:",
+        wildcardCtrlLabel = "Ctrl:",
+        wildcardAltLabel = "Alt:",
         noEmote = "Sem emote",
         unsupportedEmote = "O emote %s não é compatível com este cliente. Escolha outro emote na frase ou na aba Roda.",
         restrictedEmote = "O emote %s está restrito para seu personagem.",
@@ -282,7 +296,7 @@ RandomDialogRP_Locales = {
             .. "- Frases de classe são compartilhadas entre raças. Sem frases de classe, são usadas as frases da raça.\n\n"
             .. "|cffffd100Criar e editar frases|r\n"
             .. "- Abra Configurações > Frases para adicionar, editar, buscar ou excluir frases de uma personalidade e categoria. As seleções de raça e classe do editor são independentes do painel principal.\n"
-            .. "- Use %s para o nome do alvo: \"Olá, %s!\" vira \"Olá, Lysa!\" ao selecionar Lysa, ou \"Olá, friend!\" sem alvo.\n"
+            .. "- Use %s para o nome do alvo: \"Olá, %s!\" vira \"Olá, Lysa!\" ao selecionar Lysa, ou \"Olá, friend!\" sem alvo por padrão. Configure os termos sem alvo e as variantes Shift/Ctrl/Alt na aba Termos.\n"
             .. "- Use o seletor de emote ao lado da frase para escolher um emote ou Sem emote.\n\n"
             .. "|cffffd100Roda de emotes|r\n"
             .. "- Vincule Alternar Roda de Emotes em RandomDialogRP nas Teclas de Atalho. Pressione a tecla para abrir ou fechar a roda; Esc ou clicar fora dela também a fecha.\n"

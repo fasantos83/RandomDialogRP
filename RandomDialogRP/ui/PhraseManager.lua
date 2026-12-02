@@ -180,6 +180,39 @@ RandomDialogRPMinimapToggle:SetScript("OnClick", function(self)
     SetMinimapButtonVisible(self:GetChecked())
 end)
 
+wildcardSettingsTitle = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+wildcardSettingsHint = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+wildcardSettingsHint:SetWidth(490)
+wildcardSettingsHint:SetJustifyH("LEFT")
+wildcardSettingsHint:SetWordWrap(true)
+
+wildcardTermLabels = {}
+wildcardTermFields = {}
+local wildcardTermOptions = {
+    { key = "default", label = "wildcardDefaultLabel" },
+    { key = "shift", label = "wildcardShiftLabel" },
+    { key = "ctrl", label = "wildcardCtrlLabel" },
+    { key = "alt", label = "wildcardAltLabel" }
+}
+for _, option in ipairs(wildcardTermOptions) do
+    local key = option.key
+    local label = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    label:SetText(L(option.label))
+    wildcardTermLabels[key] = label
+
+    local field = CreateFrame("EditBox", nil, managerFrame, "InputBoxTemplate")
+    field:SetSize(250, 22)
+    field:SetAutoFocus(false)
+    field:SetScript("OnTextChanged", function(self)
+        if type(RandomDialogRPDB.wildcardTerms) ~= "table" then
+            RandomDialogRPDB.wildcardTerms = {}
+        end
+        RandomDialogRPDB.wildcardTerms[key] = self:GetText() or ""
+        RandomDialogRP_Profiles.SaveActive()
+    end)
+    wildcardTermFields[key] = field
+end
+
 function LangDropDown_OnClick(self)
     RandomDialogRPDB.language = self.value
     UIDropDownMenu_SetSelectedValue(langDropDown, RandomDialogRPDB.language)
@@ -287,6 +320,9 @@ settingsTab:SetSize(108, 28)
 wheelTab = CreateManagerTab()
 wheelTab:SetSize(108, 28)
 
+wildcardTab = CreateManagerTab()
+wildcardTab:SetSize(108, 28)
+
 managerSectionDivider = managerFrame:CreateTexture(nil, "ARTWORK")
 managerSectionDivider:SetColorTexture(0.36, 0.32, 0.17, 0.75)
 managerSectionDivider:SetHeight(1)
@@ -338,7 +374,7 @@ local function ShiftManagerContentRight()
     end
 
     for _, child in ipairs({ managerFrame:GetChildren() }) do
-        if child ~= phraseTab and child ~= settingsTab and child ~= wheelTab then
+        if child ~= phraseTab and child ~= settingsTab and child ~= wheelTab and child ~= wildcardTab then
             shiftRegion(child)
         end
     end
@@ -357,8 +393,9 @@ profileSectionDivider:ClearAllPoints()
 profileSectionDivider:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 136, -130)
 profileSectionDivider:SetPoint("TOPRIGHT", managerFrame, "TOPRIGHT", -16, -130)
 phraseTab:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 9, -76)
-settingsTab:SetPoint("TOPLEFT", phraseTab, "BOTTOMLEFT", 0, -7)
-wheelTab:SetPoint("TOPLEFT", settingsTab, "BOTTOMLEFT", 0, -7)
+wheelTab:SetPoint("TOPLEFT", phraseTab, "BOTTOMLEFT", 0, -7)
+wildcardTab:SetPoint("TOPLEFT", wheelTab, "BOTTOMLEFT", 0, -7)
+settingsTab:SetPoint("TOPLEFT", wildcardTab, "BOTTOMLEFT", 0, -7)
 
 personalityLabel:ClearAllPoints()
 personalityLabel:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 145, -365)
@@ -469,11 +506,12 @@ local function PlaceManagerControl(control, x, y)
 end
 
 function SetManagerTab(tab)
-    if tab ~= "settings" and tab ~= "wheel" then tab = "phrases" end
+    if tab ~= "settings" and tab ~= "wheel" and tab ~= "wildcards" then tab = "phrases" end
     selectedManagerTab = tab
     local showPhrases = tab == "phrases"
     local showSettings = tab == "settings"
     local showWheel = tab == "wheel"
+    local showWildcards = tab == "wildcards"
 
     if showPhrases then
         PlaceManagerControl(phrasePersonalityLabel, 145, -75)
@@ -515,12 +553,23 @@ function SetManagerTab(tab)
         PlaceManagerControl(categoryNameFieldLabel, 310, -435)
         PlaceManagerControl(categoryNameBox, 305, -445)
         categoryNameBox:SetSize(135, 22)
+    elseif showWildcards then
+        PlaceManagerControl(wildcardSettingsTitle, 145, -75)
+        PlaceManagerControl(wildcardSettingsHint, 145, -105)
+        PlaceManagerControl(wildcardTermLabels.default, 145, -157)
+        PlaceManagerControl(wildcardTermFields.default, 320, -150)
+        PlaceManagerControl(wildcardTermLabels.shift, 145, -197)
+        PlaceManagerControl(wildcardTermFields.shift, 320, -190)
+        PlaceManagerControl(wildcardTermLabels.ctrl, 145, -237)
+        PlaceManagerControl(wildcardTermFields.ctrl, 320, -230)
+        PlaceManagerControl(wildcardTermLabels.alt, 145, -277)
+        PlaceManagerControl(wildcardTermFields.alt, 320, -270)
     end
 
     phrasePersonalityLabel:SetShown(showPhrases)
     phrasePersonalityDropDown:SetShown(showPhrases)
-    categorySectionLabel:SetShown(not showWheel)
-    catDropDown:SetShown(not showWheel)
+    categorySectionLabel:SetShown(showPhrases or showSettings)
+    catDropDown:SetShown(showPhrases or showSettings)
     phraseRaceLabel:SetShown(showPhrases)
     phraseRaceDropDown:SetShown(showPhrases)
     phraseClassLabel:SetShown(showPhrases)
@@ -551,6 +600,12 @@ function SetManagerTab(tab)
     langDropDown:SetShown(showSettings)
     RandomDialogRPMinimapToggle:SetShown(showSettings)
     RandomDialogRPMinimapToggle.label:SetShown(showSettings)
+    wildcardSettingsTitle:SetShown(showWildcards)
+    wildcardSettingsHint:SetShown(showWildcards)
+    for _, option in ipairs(wildcardTermOptions) do
+        wildcardTermLabels[option.key]:SetShown(showWildcards)
+        wildcardTermFields[option.key]:SetShown(showWildcards)
+    end
     personalityLabel:SetShown(showSettings)
     personalityDropDown:SetShown(showSettings)
     personalityNameLabel:SetShown(showSettings)
@@ -580,10 +635,11 @@ function SetManagerTab(tab)
         if showWheel then RefreshWheelEditor() end
     end
 
-    for _, tabButton in ipairs({ phraseTab, settingsTab, wheelTab }) do
+    for _, tabButton in ipairs({ phraseTab, settingsTab, wheelTab, wildcardTab }) do
         local selected = (tabButton == phraseTab and showPhrases)
             or (tabButton == settingsTab and showSettings)
             or (tabButton == wheelTab and showWheel)
+            or (tabButton == wildcardTab and showWildcards)
         tabButton.background:SetColorTexture(
             selected and 0.29 or 0.055,
             selected and 0.27 or 0.05,
@@ -695,9 +751,11 @@ table.insert(UISpecialFrames, "RandomDialogRPTutorialFrame")
 phraseTab.label:SetText(L("phrasesTab"))
 settingsTab.label:SetText(L("settingsTab"))
 wheelTab.label:SetText(L("wheelTab"))
+wildcardTab.label:SetText(L("wildcardTab"))
 phraseTab:SetScript("OnClick", function() SetManagerTab("phrases") end)
 settingsTab:SetScript("OnClick", function() SetManagerTab("settings") end)
 wheelTab:SetScript("OnClick", function() SetManagerTab("wheel") end)
+wildcardTab:SetScript("OnClick", function() SetManagerTab("wildcards") end)
 SetManagerTab(selectedManagerTab)
 
 local activeEmotePopup
@@ -996,10 +1054,22 @@ RefreshManagerUI = function()
     phraseTab.label:SetText(L("phrasesTab"))
     settingsTab.label:SetText(L("settingsTab"))
     wheelTab.label:SetText(L("wheelTab"))
+    wildcardTab.label:SetText(L("wildcardTab"))
     phrasePersonalityLabel:SetText(L("personalityLabel"))
     categorySectionLabel:SetText(L("categoryLabel"))
     categorySettingsTitle:SetText(L("categorySettingsTitle"))
     emoteWheelSettingsTitle:SetText(L("emoteWheelSettingsTitle"))
+    wildcardSettingsTitle:SetText(L("wildcardSettingsTitle"))
+    wildcardSettingsHint:SetText(L("wildcardSettingsHint"))
+    if type(RandomDialogRPDB.wildcardTerms) ~= "table" then
+        RandomDialogRPDB.wildcardTerms = {}
+    end
+    for _, option in ipairs(wildcardTermOptions) do
+        wildcardTermLabels[option.key]:SetText(L(option.label))
+        wildcardTermFields[option.key]:SetText(
+            RandomDialogRPDB.wildcardTerms[option.key] or ""
+        )
+    end
     emoteWheelModeLabel:SetText(L("emoteWheelModeLabel"))
     emoteWheelRememberPage.label:SetText(L("emoteWheelRememberPage"))
     emoteWheelBindingHint:SetText(L("emoteWheelBindingHint"))

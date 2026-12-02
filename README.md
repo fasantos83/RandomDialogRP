@@ -10,7 +10,8 @@ custom dialogue with a chosen emote.
   race-wide phrases as a fallback.
 - Lets you send phrases through Say, Yell, or Whisper.
 - Replaces `%s` in a phrase with your target's first name, or `friend` if you
-  have no target.
+  have no target. Configure the default no-target term and optional
+  Shift/Ctrl/Alt alternatives in the **Wildcards** tab.
 - Chooses a phrase at random and avoids immediate repeats when alternatives
   exist.
 - Supports custom phrases, categories, category icons, and per-phrase emotes.
@@ -48,9 +49,13 @@ from the class-specific phrases 80% of the time and from the race-wide phrases
 20% of the time. The phrase manager has its own race and class selectors, so
 you can edit another combination without changing the main panel selection.
 
-Whisper sends the phrase to your current player target. If a phrase contains
-`%s`, the addon's target name is inserted; without a target, it uses `friend`.
-The phrase's assigned emote is performed automatically.
+For Say and Yell, `%s` is replaced with your target's name or, without a
+target, the default no-target term from the **Wildcards** tab. Holding Shift,
+Ctrl, or Alt while clicking an action uses that modifier's configured
+alternative when one is set; blank alternatives use the default. If multiple
+modifiers are held, Shift takes priority over Ctrl, then Alt. Wildcard terms
+are saved per profile. Whisper still requires a player target. The phrase's
+assigned emote is performed automatically.
 
 ## Emote Wheel
 

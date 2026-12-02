@@ -1,4 +1,7 @@
-RandomDialogRPDB = { emoteWheelMode = "emotes" }
+RandomDialogRPDB = {
+    emoteWheelMode = "emotes",
+    wildcardTerms = { default = "friend", shift = "friends" }
+}
 RandomDialogRP_CustomDB = {}
 RandomDialogRP_Profiles = nil
 
@@ -7,19 +10,31 @@ dofile("RandomDialogRP\\core\\Profiles.lua")
 assert(RandomDialogRP_Profiles.ActivateCurrent())
 assert(RandomDialogRPDB.emoteWheelMode == "emotes")
 assert(RandomDialogRPDB.profiles.Default.settings.emoteWheelMode == "emotes")
+assert(RandomDialogRPDB.wildcardTerms.default == "friend")
+assert(RandomDialogRPDB.wildcardTerms.shift == "friends")
+assert(RandomDialogRPDB.wildcardTerms.ctrl == "" and RandomDialogRPDB.wildcardTerms.alt == "")
 
 RandomDialogRPDB.emoteWheelMode = "categories"
+RandomDialogRPDB.wildcardTerms.shift = "allies"
 RandomDialogRP_Profiles.SaveActive()
 RandomDialogRPDB.profiles.Second = {
-    settings = { emoteWheelMode = "categories" },
+    settings = {
+        emoteWheelMode = "categories",
+        wildcardTerms = { default = "pal", alt = "pals" }
+    },
     custom = {}
 }
 
 assert(RandomDialogRP_Profiles.Activate("Second"))
 assert(RandomDialogRPDB.emoteWheelMode == "categories")
+assert(RandomDialogRPDB.wildcardTerms.default == "pal")
+assert(RandomDialogRPDB.wildcardTerms.shift == "")
+assert(RandomDialogRPDB.wildcardTerms.alt == "pals")
 RandomDialogRPDB.emoteWheelMode = "emotes"
+RandomDialogRPDB.wildcardTerms.default = "companion"
 RandomDialogRP_Profiles.SaveActive()
 assert(RandomDialogRPDB.profiles.Second.settings.emoteWheelMode == "emotes")
+assert(RandomDialogRPDB.profiles.Second.settings.wildcardTerms.default == "companion")
 RandomDialogRPDB.emoteWheel.emotes = { "WAVE" }
 RandomDialogRPDB.emoteWheel.categories.Default = { "greetings" }
 RandomDialogRPDB.emoteWheel.position = { point = "TOP", relativePoint = "TOP", xOfs = 12, yOfs = -34 }
@@ -29,6 +44,9 @@ RandomDialogRP_Profiles.SaveActive()
 
 assert(RandomDialogRP_Profiles.Activate("Default"))
 assert(RandomDialogRPDB.emoteWheelMode == "categories")
+assert(RandomDialogRPDB.wildcardTerms.default == "friend")
+assert(RandomDialogRPDB.wildcardTerms.shift == "allies")
+assert(RandomDialogRPDB.wildcardTerms.alt == "")
 assert(RandomDialogRPDB.emoteWheel.emotes == nil)
 assert(RandomDialogRPDB.emoteWheel.categories.Default == nil)
 assert(RandomDialogRPDB.emoteWheel.position == nil)

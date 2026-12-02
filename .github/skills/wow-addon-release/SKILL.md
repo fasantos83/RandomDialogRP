@@ -1,6 +1,6 @@
 ---
 name: wow-addon-release
-description: Prepare and publish a RandomDialogRP release by updating the version and changelog, committing and pushing an annotated version tag, and verifying Wago and CurseForge uploads. Use only when the user explicitly asks to release or publish this addon.
+description: Prepare and publish a RandomDialogRP release by creating a new version, updating the README and changelog, committing and pushing an annotated version tag, and verifying Wago and CurseForge uploads. Use only when the user explicitly asks to release or publish this addon.
 ---
 
 # RandomDialogRP release
@@ -18,10 +18,10 @@ When the user explicitly invokes this skill or asks to release/publish RandomDia
 ## Procedure
 
 1. Inspect `git status`, the complete staged/unstaged/untracked diff, the current branch and upstream, the TOC version, and the latest version tag. Do not discard, overwrite, or stage unrelated user work. If the worktree contains unrelated or unclear changes, ask which changes belong in this release.
-2. Verify `.toc` has the Wago and CurseForge project IDs and `.pkgmeta` points to `CHANGELOG.md`. Check that the version is valid and newer than the latest release tag. Use the next patch version by default; use another version increment only when the user asks or the change clearly warrants it.
-3. Run the repository's relevant checks. At minimum run `git diff --check`, inspect the final diff, and verify the TOC version and changelog heading agree. Do not proceed to publish if checks fail.
+2. Choose a valid new release version newer than the latest release tag and update `## Version:` in `RandomDialogRP/RandomDialogRP.toc` before preparing the release. Use the next patch version by default; use another version increment only when the user asks or the change clearly warrants it. If the TOC already contains the intended new version, retain it rather than incrementing it again.
+3. Update root `README.md` to reflect the release's actual user-facing changes. Review existing documentation and preserve accurate content; do not invent changes or make unnecessary edits if it already describes the release.
 4. Create or update root `CHANGELOG.md` before committing. Put the new release first as `## <version> - <YYYY-MM-DD>`, followed by concise Markdown bullets grouped under `Added`, `Changed`, and/or `Fixed` as appropriate. Base the notes on the actual release diff, preserve prior entries, and do not claim unverified behavior.
-5. Update `## Version:` in `RandomDialogRP/RandomDialogRP.toc` to the release version. Stage only the reviewed release files; never use a blanket stage command when it could include unrelated or generated files.
+5. Verify `.toc` has the Wago and CurseForge project IDs and `.pkgmeta` points to `CHANGELOG.md`. Run the repository's relevant checks. At minimum run `git diff --check`, inspect the final diff, and verify the TOC version and changelog heading agree. Do not proceed to publish if checks fail. Stage only the reviewed release files; never use a blanket stage command when it could include unrelated or generated files.
 6. Commit with a concise `Release <version>` subject and include this trailer:
 
    `Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>`

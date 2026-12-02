@@ -104,7 +104,11 @@ local function newFrame()
 end
 
 UIParent = newFrame()
-RandomDialogRPDB = { language = "enUS", chatChannel = "SAY" }
+RandomDialogRPDB = {
+    language = "enUS",
+    chatChannel = "SAY",
+    wildcardTerms = { default = "friend", shift = "", ctrl = "", alt = "" }
+}
 RandomDialogRP_CustomDB = {
     Default = {
         greeting = {
@@ -133,6 +137,9 @@ UIDropDownMenu_Initialize = function() end
 UIDropDownMenu_SetSelectedValue = function(dropDown, value) dropDown.selectedValue = value end
 UIDropDownMenu_SetText = function(dropDown, text) dropDown.text = text end
 UnitExists = function() return false end
+IsShiftKeyDown = function() return false end
+IsControlKeyDown = function() return false end
+IsAltKeyDown = function() return false end
 GetTime = function() return 1 end
 local cursorX, cursorY = 0, 0
 GetCursorPosition = function() return cursorX, cursorY end
@@ -191,11 +198,35 @@ RandomDialogRPDB.activePersonality = "Default"
 RandomDialogRP_CustomDB.Default.categoryOrder = { "greeting", "empty" }
 dofile("RandomDialogRP\\ui\\ProfileManager.lua")
 dofile("RandomDialogRP\\ui\\PhraseManager.lua")
+assert(wheelTab.point[2] == phraseTab)
+assert(wildcardTab.point[2] == wheelTab)
+assert(settingsTab.point[2] == wildcardTab)
 selectedCategory = "greeting"
 RandomDialogRPDB.emoteWheelMode = "categories"
 RefreshManagerUI()
 assert(emoteWheelSettingsTitle:GetText() == L("emoteWheelSettingsTitle"))
+assert(wildcardSettingsTitle:GetText() == L("wildcardSettingsTitle"))
+assert(wildcardTermFields.default:GetText() == "friend")
 assert(emoteWheelModeDropDown.text == L("emoteWheelCategories"))
+local savedRefreshProfileUI = RefreshProfileUI
+RefreshProfileUI = nil
+SetManagerTab("settings")
+assert(not wildcardSettingsTitle:IsShown())
+assert(not wildcardTermFields.default:IsShown())
+assert(personalityLabel:IsShown() and createPersonalityBtn:IsShown())
+wildcardTab.scripts.OnClick()
+assert(wildcardSettingsTitle:IsShown() and wildcardTermFields.default:IsShown())
+assert(not personalityLabel:IsShown() and not createPersonalityBtn:IsShown())
+assert(not categorySectionLabel:IsShown() and not catDropDown:IsShown())
+assert(not profileTitle:IsShown() and not emoteWheelSettingsTitle:IsShown())
+assert(wildcardTermFields.alt:IsShown())
+SetManagerTab("wheel")
+assert(not wildcardTermFields.default:IsShown())
+SetManagerTab("phrases")
+RefreshProfileUI = savedRefreshProfileUI
+wildcardTermFields.shift:SetText("friends")
+wildcardTermFields.shift.scripts.OnTextChanged(wildcardTermFields.shift)
+assert(RandomDialogRPDB.wildcardTerms.shift == "friends")
 EmoteWheelModeDropDown_OnClick({ value = "emotes" })
 assert(RandomDialogRPDB.emoteWheelMode == "emotes")
 assert(emoteWheelModeDropDown.text == L("emoteWheelEmotes"))
@@ -328,6 +359,41 @@ assert(not automaticTutorial("Unknown"))
 print = originalPrint
 assert(#messages == 1 and string.find(messages[1], L("tutorialVersionUnavailable"), 1, true))
 assert(RandomDialogRPDB.tutorialReleaseMajor == 4 and RandomDialogRPDB.tutorialReleaseMinor == 0)
+
+RandomDialogRP_CustomDB.Default.renamed.classes.MAGE.phrases = { "Hello, %s!" }
+RandomDialogRPDB.wildcardTerms = {
+    default = "friend",
+    shift = "friends",
+    ctrl = "pal",
+    alt = "folks"
+}
+currentClass = "MAGE"
+RandomDialogRPDB.chatChannel = "SAY"
+local modifierState = {}
+IsShiftKeyDown = function() return modifierState.shift == true end
+IsControlKeyDown = function() return modifierState.ctrl == true end
+IsAltKeyDown = function() return modifierState.alt == true end
+local function sendWildcard(modifiers, expected)
+    modifierState = modifiers or {}
+    local original = math.random
+    math.random = function(minimum) return minimum or 0.1 end
+    ExecuteRP("renamed")
+    math.random = original
+    assert(sent[#sent] == expected)
+end
+sendWildcard({}, "Hello, friend!")
+sendWildcard({ shift = true }, "Hello, friends!")
+sendWildcard({ ctrl = true }, "Hello, pal!")
+sendWildcard({ alt = true }, "Hello, folks!")
+sendWildcard({ shift = true, ctrl = true }, "Hello, friends!")
+modifierState = { shift = true }
+RandomDialogRPDB.wildcardTerms.shift = ""
+sendWildcard({ shift = true }, "Hello, friend!")
+UnitExists = function(unit) return unit == "target" end
+UnitFullName = function() return "Lysa", "Realm" end
+sendWildcard({ shift = true }, "Hello, Lysa!")
+UnitExists = function() return false end
+UnitFullName = nil
 
 RandomDialogRP_CustomDB.Default.categoryOrder = { "renamed", "empty" }
 RandomDialogRP_CustomDB.Default.renamed.icon = "Interface\\Icons\\INV_Misc_QuestionMark"
