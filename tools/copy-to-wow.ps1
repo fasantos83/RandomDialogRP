@@ -1,11 +1,21 @@
 [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'Medium')]
-param()
+param(
+    [Parameter(Mandatory = $true)]
+    [ValidateNotNullOrEmpty()]
+    [string]$Destination
+)
 
-$source = 'C:\code\WoW\RandomDialogRP\RandomDialogRP'
-$destination = 'C:\Games\World of Warcraft\_forever_\Interface\AddOns\RandomDialogRP'
+$source = Join-Path (Split-Path -Parent $PSScriptRoot) 'RandomDialogRP'
+$destination = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Destination).TrimEnd('\')
 
 if (-not (Test-Path -LiteralPath $source -PathType Container)) {
     throw "Addon source folder does not exist: $source"
+}
+
+$source = (Resolve-Path -LiteralPath $source).ProviderPath.TrimEnd('\')
+if ($destination -ieq $source -or $destination.StartsWith($source + '\', [System.StringComparison]::OrdinalIgnoreCase) -or
+    $source.StartsWith($destination + '\', [System.StringComparison]::OrdinalIgnoreCase)) {
+    throw 'The destination must not overlap the addon source folder.'
 }
 
 $destinationParent = Split-Path -Parent $destination

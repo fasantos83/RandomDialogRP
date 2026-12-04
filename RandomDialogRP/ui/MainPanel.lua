@@ -217,6 +217,14 @@ actionSectionTitle = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall
 actionSectionTitle:SetPoint("TOPLEFT", frame, "TOPLEFT", 18, -141)
 actionSectionTitle:SetTextColor(1, 0.84, 0.15)
 
+local mainModeButton, previousEmotePageButton, nextEmotePageButton, emotePageLabel, emptyEmotesLabel
+local emotePage = 1
+local emotePageCount = 1
+local emotePageConfig
+local EMOTES_PER_PAGE = 10
+local emoteButtons = {}
+local categoryButtons = {}
+
 function RefreshMainPanelLabels()
     mainPersonalityLabel:SetText(L("personalityLabel"))
     phraseOrderLabel:SetText(L("phraseOrderLabel"))
@@ -226,6 +234,11 @@ function RefreshMainPanelLabels()
     classLabelText:SetText(L("phraseClassLabel"))
     chatChannelLabelText:SetText(L("chatChannelLabel"))
     actionSectionTitle:SetText(L("actionSectionTitle"))
+    if mainModeButton then
+        mainModeButton:SetText(L(RandomDialogRPDB.emoteWheelMode == "emotes" and "emoteWheelEmotes" or "emoteWheelCategories"))
+        emotePageLabel:SetText(string.format(L("emoteWheelPage"), emotePage, emotePageCount))
+        emptyEmotesLabel:SetText(L("mainNoEmotes"))
+    end
     raceLabelText:SetTextColor(1, 0.84, 0.15)
     classLabelText:SetTextColor(1, 0.84, 0.15)
     chatChannelLabelText:SetTextColor(1, 0.84, 0.15)
@@ -250,6 +263,7 @@ function CreateActionButton(category, posX, posY)
     icon:SetSize(18, 18)
     icon:SetPoint("LEFT", btn, "LEFT", 6, 0)
     icon:SetTexture(GetCategoryIcon(category))
+    btn.categoryIcon = icon
 
     if buttonText then
         buttonText:ClearAllPoints()
@@ -281,18 +295,70 @@ function CreateActionButton(category, posX, posY)
     return btn
 end
 
+local function CreateEmoteActionButton(slot)
+    local btn = CreateFrame("Button", "RandomDialogRPMainEmoteButton" .. slot, frame, "UIPanelButtonTemplate")
+    btn:SetSize(145, 24)
+    RandomDialogRP_UI.StyleButton(btn)
+    btn:SetScript("OnClick", function(self)
+        RandomDialogRP_UI.PerformEmote(self.value)
+    end)
+    btn:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(self.value, 1, 1, 1)
+        GameTooltip:Show()
+    end)
+    btn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    return btn
+end
+
 function RefreshActionButtons()
     for _, data in pairs(buttonTexts) do data.btn:Hide() end
+    for _, button in ipairs(emoteButtons) do button:Hide() end
     buttonTexts = {}
-    local categories = GetCategories(currentRace)
-    local rowCount = math.ceil(#categories / 2)
+
+    local showEmotes = RandomDialogRPDB.emoteWheelMode == "emotes"
+    local options = showEmotes and RandomDialogRP_Wheel.GetEntries("emotes") or GetCategories(currentRace)
+    if showEmotes and emotePageConfig ~= RandomDialogRPDB.emoteWheel then
+        emotePage = 1
+        emotePageConfig = RandomDialogRPDB.emoteWheel
+    end
+    if showEmotes then emotePageCount = math.max(1, math.ceil(#options / EMOTES_PER_PAGE)) end
+    emotePage = math.min(emotePage, emotePageCount)
+    local firstIndex = showEmotes and ((emotePage - 1) * EMOTES_PER_PAGE + 1) or 1
+    local lastIndex = showEmotes and math.min(#options, firstIndex + EMOTES_PER_PAGE - 1) or #options
+    local rowCount = math.ceil(math.max(0, lastIndex - firstIndex + 1) / 2)
     frame:SetHeight(math.max(260, 176 + (rowCount * 30)))
     RandomDialogRP_UI.RefreshResponsiveFrames()
-    for index, category in ipairs(categories) do
-        local column = (index - 1) % 2
-        local row = math.floor((index - 1) / 2)
+
+    mainModeButton:SetText(L(showEmotes and "emoteWheelEmotes" or "emoteWheelCategories"))
+    previousEmotePageButton:SetShown(showEmotes and emotePageCount > 1)
+    nextEmotePageButton:SetShown(showEmotes and emotePageCount > 1)
+    emotePageLabel:SetShown(showEmotes and emotePageCount > 1)
+    if showEmotes then emotePageLabel:SetText(string.format(L("emoteWheelPage"), emotePage, emotePageCount)) end
+    emptyEmotesLabel:SetShown(showEmotes and #options == 0)
+    emptyEmotesLabel:SetText(L("mainNoEmotes"))
+
+    for index = firstIndex, lastIndex do
+        local slot = index - firstIndex + 1
+        local column = (slot - 1) % 2
+        local row = math.floor((slot - 1) / 2)
         local posX = column == 0 and -78 or 78
-        local button = CreateActionButton(category, posX, -157 - (row * 30))
+        local value = options[index]
+        local button
+        if showEmotes then
+            button = emoteButtons[slot] or CreateEmoteActionButton(slot)
+            emoteButtons[slot] = button
+            button.value = value
+            button:SetText(value)
+        else
+            button = categoryButtons[value] or CreateActionButton(value, posX, -157 - (row * 30))
+            categoryButtons[value] = button
+            buttonTexts[value] = { btn = button }
+            button:SetText(GetCategoryLabel(value))
+            button.categoryIcon:SetTexture(GetCategoryIcon(value))
+        end
+        button:ClearAllPoints()
+        button:SetPoint("TOP", frame, "TOP", posX, -157 - (row * 30))
         button:Show()
     end
 end
@@ -321,6 +387,56 @@ configBtn:SetScript("OnEnter", function(self)
     GameTooltip:Show()
 end)
 configBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+mainModeButton = CreateFrame("Button", "RandomDialogRPMainModeButton", frame, "UIPanelButtonTemplate")
+mainModeButton:SetSize(105, 22)
+mainModeButton:SetPoint("RIGHT", configBtn, "LEFT", -6, 0)
+RandomDialogRP_UI.StyleButton(mainModeButton)
+mainModeButton:SetScript("OnClick", function()
+    local mode = RandomDialogRPDB.emoteWheelMode == "emotes" and "categories" or "emotes"
+    RandomDialogRP_Wheel.SetMode(mode)
+end)
+mainModeButton:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:SetText(L("emoteWheelToggleTooltip"), 1, 1, 1)
+    GameTooltip:Show()
+end)
+mainModeButton:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+previousEmotePageButton = CreateFrame("Button", "RandomDialogRPMainEmotePreviousButton", frame, "UIPanelButtonTemplate")
+previousEmotePageButton:SetSize(24, 20)
+previousEmotePageButton:SetPoint("TOPLEFT", frame, "TOPLEFT", 218, -136)
+previousEmotePageButton:SetText("<")
+RandomDialogRP_UI.StyleButton(previousEmotePageButton)
+previousEmotePageButton:SetScript("OnClick", function()
+    local pageCount = math.max(1, math.ceil(#RandomDialogRP_Wheel.GetEntries("emotes") / EMOTES_PER_PAGE))
+    emotePage = ((emotePage - 2) % pageCount) + 1
+    RefreshActionButtons()
+end)
+
+emotePageLabel = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+emotePageLabel:SetPoint("LEFT", previousEmotePageButton, "RIGHT", 3, 0)
+emotePageLabel:SetWidth(96)
+emotePageLabel:SetJustifyH("CENTER")
+
+nextEmotePageButton = CreateFrame("Button", "RandomDialogRPMainEmoteNextButton", frame, "UIPanelButtonTemplate")
+nextEmotePageButton:SetSize(24, 20)
+nextEmotePageButton:SetPoint("LEFT", emotePageLabel, "RIGHT", 3, 0)
+nextEmotePageButton:SetText(">")
+RandomDialogRP_UI.StyleButton(nextEmotePageButton)
+nextEmotePageButton:SetScript("OnClick", function()
+    local pageCount = math.max(1, math.ceil(#RandomDialogRP_Wheel.GetEntries("emotes") / EMOTES_PER_PAGE))
+    emotePage = (emotePage % pageCount) + 1
+    RefreshActionButtons()
+end)
+
+emptyEmotesLabel = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+emptyEmotesLabel:SetPoint("TOP", frame, "TOP", 0, -165)
+emptyEmotesLabel:SetWidth(340)
+emptyEmotesLabel:SetJustifyH("CENTER")
+emptyEmotesLabel:SetWordWrap(true)
+
+RefreshMainPanelLabels()
 
 -- ============================================================================
 -- 2. PHRASE MANAGER UI

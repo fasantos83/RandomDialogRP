@@ -1,3 +1,18 @@
+## 4.3.0 - 2026-12-04
+
+### Added
+
+- Added peer-based version notifications for party, raid, and guild, with an
+  optional shared update channel.
+- Added friendly, enemy, and all target settings for categories.
+- Added a main-panel switch between category actions and configured emotes.
+
+### Changed
+
+- Moved category management to its own tab with a new add and edit workflow.
+- Organized manager controls with section dividers and updated the tutorial.
+- Split manager UI modules and tests, and made the local copy script portable.
+
 ## 4.2.1 - 2026-12-02
 
 ### Added

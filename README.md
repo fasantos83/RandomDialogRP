@@ -22,6 +22,7 @@ custom dialogue with a chosen emote.
 - Supports named profiles for saving different phrase collections and settings.
 - Includes English and Brazilian Portuguese localization.
 - Provides a movable main panel and draggable minimap button.
+- Warns in chat when another addon user reports a newer version.
 
 ## Opening the Addon
 
@@ -32,6 +33,20 @@ custom dialogue with a chosen emote.
 The tutorial appears on first use and after a major or minor version update.
 It can also appear after a feature update, and can always be reopened with
 **Settings > Tutorial**.
+
+## Version Notifications
+
+The addon exchanges version numbers with other users in your party, raid, and
+guild. If it hears a newer version, it shows your version and the reported
+version once per login or UI reload. This is a peer report, not a direct check
+of a download site; it only works when another user with this feature is
+reachable. Check your usual addon download source for the update.
+
+To reach more players on your realm, opt in under **Settings > Join shared
+update channel**. This joins a shared chat channel for addon messages and shares
+your installed version there. The setting is off by default and applies across
+profiles; turn it off to leave the channel. The channel may be unavailable in
+instances or if the game refuses the join.
 
 ## Sending Dialogue
 
@@ -44,6 +59,12 @@ Dialogue is only sent when you click a quick action; the addon does not respond
 automatically. Hover over an action to see the total available phrases and the
 class/race breakdown for the current selection.
 
+Use the view button beside the settings button to switch the main panel between
+categories and standalone emotes. Emote buttons perform the selected WoW emote
+without sending a phrase; use the arrows to change pages of up to ten emotes.
+The panel uses the emotes configured in the **Wheel** tab. Its category view
+continues to show all categories, even those omitted from the wheel.
+
 When both class-specific and race-wide phrases are available, the addon chooses
 from the class-specific phrases 80% of the time and from the race-wide phrases
 20% of the time. The phrase manager has its own race and class selectors, so
@@ -54,8 +75,9 @@ target, the default no-target term from the **Wildcards** tab. Holding Shift,
 Ctrl, or Alt while clicking an action uses that modifier's configured
 alternative when one is set; blank alternatives use the default. If multiple
 modifiers are held, Shift takes priority over Ctrl, then Alt. Wildcard terms
-are saved per profile. Whisper still requires a player target. The phrase's
-assigned emote is performed automatically.
+are saved per profile. A blank default still falls back to `friend`. Whisper
+still requires a player target. The phrase's assigned emote is performed
+automatically.
 
 ## Emote Wheel
 
@@ -73,16 +95,18 @@ Open the manager's **Wheel** tab to add, remove, and reorder buttons in each
 view. Removing a button does not delete the category, its phrases, or the emote.
 Category choices are saved per personality and new categories appear
 automatically. Emote choices are shared by personalities within the profile.
-The **Settings** tab controls which view the wheel opens in and can remember
-the last page where an option was selected separately for each view. This
-setting and the remembered pages are saved per profile.
+The main panel and wheel share their current view; switching either one or using
+the **Settings** tab changes both. The view is saved per profile. The wheel can
+remember the last page where an option was selected separately for each view;
+the main panel's emote page is independent.
 Older saved `LOL`, `SORRY`, and `YES` selections use the equivalent WoW emotes.
 Unsupported legacy wheel entries, such as `CHEST`, are omitted. For a phrase
 using an unsupported emote, choose a replacement in the phrase picker.
 
 ## Managing Phrases and Categories
 
-Open the phrase manager with `/rp config`.
+Open the phrase manager with `/rp config`. Its tabs and section dividers group
+category, phrase, wheel, wildcard, and general settings.
 
 - In **Phrases**, choose a category, search its phrases, and add, edit, or
   remove phrases. Select a personality, category, race, and optional class to
@@ -90,14 +114,24 @@ Open the phrase manager with `/rp config`.
   emote picker beside a phrase to change its emote.
 - Longer phrases wrap in the list preview. When editing, use **Update** to save
   or **Cancel** to discard the edit.
+- In **Categories**, select the active personality and a category to edit, or
+  click **Add** to start a new one. Set its name, icon, and target, then click
+  **Save** or **Update**. **Cancel** discards the draft, as does changing the
+  category, personality, or profile. Built-in categories cannot be deleted.
+  Deleting a custom category also deletes its phrases and requires confirmation.
+
+In **Categories**, set the target type to **All**, **Friendly**, or **Enemy**.
+New and existing categories default to All unless another target is saved.
+Friendly and Enemy use the game's relationship to a player or NPC target;
+neutral targets match neither. With a mismatched target, Say and Yell use the
+configured no-target wildcard and skip the emote, while Whisper is blocked.
+With no target, normal no-target behavior applies. These settings belong to
+each personality and profile.
 
 ## Profiles and Settings
 
-In the **Settings** tab, choose English or Brazilian Portuguese, manage
-profiles, and add, rename, delete, or choose an icon for categories.
-Built-in categories cannot be deleted. Deleting a custom category also deletes
-its phrases and requires confirmation. Profiles can be created, saved, loaded,
-renamed, and deleted.
+In the **Settings** tab, choose English or Brazilian Portuguese and manage
+profiles. Profiles can be created, saved, loaded, renamed, and deleted.
 Deleting a profile requires confirmation; the Default profile cannot be deleted.
 Each profile also has its own personalities, which are separate phrase
 collections. Select a personality to switch collections, or enter a name and
@@ -122,3 +156,23 @@ Download or copy the `RandomDialogRP` folder into your World of Warcraft
 installation's `Interface\AddOns\` directory, then enable **RandomDialogRP**
 from the character selection AddOns menu. The exact game folder depends on
 your installation.
+
+## Development
+
+To copy the addon into a local WoW installation, run:
+
+```powershell
+.\tools\copy-to-wow.ps1 -Destination 'C:\Games\World of Warcraft\_forever_\Interface\AddOns\RandomDialogRP'
+```
+
+Replace the destination with your addon folder. Add `-WhatIf` to preview the
+copy. The script does not remove old files from the destination.
+
+The Lua tests can be run from the repository root with Lua 5.1, one file per
+process: `tests\quick_actions.lua`, `tests\manager_ui.lua`, `tests\wheel.lua`,
+`tests\profile_settings.lua`, and `tests\version_check.lua`. Alternatively,
+with Python and the `lupa` package installed:
+
+```powershell
+python -c "from lupa.lua51 import LuaRuntime; files=['tests\\quick_actions.lua','tests\\manager_ui.lua','tests\\wheel.lua','tests\\profile_settings.lua','tests\\version_check.lua']; [(print('Running '+f, flush=True), LuaRuntime().execute('dofile([['+f+']])')) for f in files]"
+```

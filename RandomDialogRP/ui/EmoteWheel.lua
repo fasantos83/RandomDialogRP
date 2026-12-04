@@ -73,6 +73,7 @@ local function SaveEntries(mode, entries)
         config.emotes = entries
     end
     RandomDialogRP_Profiles.SaveActive()
+    if mode == "emotes" and RefreshActionButtons then RefreshActionButtons() end
 end
 
 function RandomDialogRP_Wheel.Add(mode, value)
@@ -343,6 +344,15 @@ function RandomDialogRP_Wheel.Refresh()
     if wheelFrame:IsShown() then RefreshWheel() end
 end
 
+function RandomDialogRP_Wheel.SetMode(mode)
+    assert(mode == "categories" or mode == "emotes", "Unknown wheel mode: " .. tostring(mode))
+    RandomDialogRPDB.emoteWheelMode = mode
+    RandomDialogRP_Profiles.SaveActive()
+    if RefreshEmoteWheelSettingsUI then RefreshEmoteWheelSettingsUI() end
+    RefreshActionButtons()
+    RandomDialogRP_Wheel.Refresh()
+end
+
 for slot = 1, OPTION_COUNT do
     local angle = math.rad(90 - ((slot - 1) * 360 / OPTION_COUNT))
     local y = WHEEL_RADIUS * math.sin(angle)
@@ -407,11 +417,8 @@ nextButton:SetScript("OnClick", function()
 end)
 
 centerButton:SetScript("OnClick", function()
-    RandomDialogRPDB.emoteWheelMode =
-        RandomDialogRPDB.emoteWheelMode == "emotes" and "categories" or "emotes"
-    RandomDialogRP_Profiles.SaveActive()
-    if RefreshEmoteWheelSettingsUI then RefreshEmoteWheelSettingsUI() end
-    RefreshWheel()
+    local mode = RandomDialogRPDB.emoteWheelMode == "emotes" and "categories" or "emotes"
+    RandomDialogRP_Wheel.SetMode(mode)
 end)
 
 function RandomDialogRP_ToggleEmoteWheel()

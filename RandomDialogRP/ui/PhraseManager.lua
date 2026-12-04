@@ -1,8 +1,4 @@
 -- Phrase manager UI.
-catDropDown = CreateFrame("Frame", "RandomDialogRPCatDropDown", managerFrame, "UIDropDownMenuTemplate")
-catDropDown:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 10, -85)
-UIDropDownMenu_SetWidth(catDropDown, 120)
-
 phrasePersonalityLabel = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 phrasePersonalityLabel:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 20, -75)
 
@@ -10,9 +6,6 @@ phrasePersonalityDropDown = CreateFrame("Frame", "RandomDialogRPPhrasePersonalit
 phrasePersonalityDropDown:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 10, -85)
 UIDropDownMenu_SetWidth(phrasePersonalityDropDown, 110)
 UIDropDownMenu_Initialize(phrasePersonalityDropDown, PersonalityDropDown_Initialize)
-
-categorySectionLabel = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-categorySectionLabel:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 20, -75)
 
 selectedPhraseRace = currentRace
 selectedPhraseClass = "NONE"
@@ -109,137 +102,8 @@ phraseSearchBox:SetSize(210, 20)
 phraseSearchBox:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 186, -85)
 phraseSearchBox:SetAutoFocus(false)
 
-categoryNameFieldLabel = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-categoryNameFieldLabel:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 20, -119)
-
-function CatDropDown_OnClick(self)
-    selectedCategory = self.value
-    UIDropDownMenu_SetSelectedValue(catDropDown, selectedCategory)
-    UIDropDownMenu_SetText(catDropDown, GetCategoryLabel(selectedCategory, selectedPhraseRace))
-    RefreshPhraseClassDropDown()
-    editingIndex = nil
-    editBox:SetText("")
-    RefreshManagerUI()
-end
-
-function CatDropDown_Initialize(self, level)
-    for _, cat in ipairs(GetCategories(selectedPhraseRace)) do
-        local info = UIDropDownMenu_CreateInfo()
-        info.text = GetCategoryLabel(cat, selectedPhraseRace)
-        info.value = cat
-        info.func = CatDropDown_OnClick
-        info.checked = (selectedCategory == cat)
-        UIDropDownMenu_AddButton(info, level)
-    end
-end
-UIDropDownMenu_Initialize(catDropDown, CatDropDown_Initialize)
-
-categoryNameBox = CreateFrame("EditBox", nil, managerFrame, "InputBoxTemplate")
-categoryNameBox:SetSize(150, 20)
-categoryNameBox:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 18, -133)
-categoryNameBox:SetAutoFocus(false)
-
-addCategoryBtn = CreateFrame("Button", nil, managerFrame, "UIPanelButtonTemplate")
-addCategoryBtn:SetSize(65, 22)
-addCategoryBtn:SetPoint("LEFT", categoryNameBox, "RIGHT", 6, 0)
-
-renameCategoryBtn = CreateFrame("Button", nil, managerFrame, "UIPanelButtonTemplate")
-renameCategoryBtn:SetSize(70, 22)
-renameCategoryBtn:SetPoint("LEFT", addCategoryBtn, "RIGHT", 4, 0)
-
-deleteCategoryBtn = CreateFrame("Button", nil, managerFrame, "UIPanelButtonTemplate")
-deleteCategoryBtn:SetSize(60, 22)
-deleteCategoryBtn:SetPoint("LEFT", renameCategoryBtn, "RIGHT", 4, 0)
-
-categoryIconBtn = CreateFrame("Button", nil, managerFrame, "UIPanelButtonTemplate")
-categoryIconBtn:SetSize(24, 24)
-categoryIconBtn:SetPoint("LEFT", deleteCategoryBtn, "RIGHT", 8, 0)
-
-categoryIcon = categoryIconBtn:CreateTexture(nil, "ARTWORK")
-categoryIcon:SetSize(18, 18)
-categoryIcon:SetPoint("CENTER")
-
-languageSectionLabel = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-languageSectionLabel:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 20, -75)
-
-langDropDown = CreateFrame("Frame", "RandomDialogRPLangDropDown", managerFrame, "UIDropDownMenuTemplate")
-langDropDown:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 8, -85)
-UIDropDownMenu_SetWidth(langDropDown, 80)
-
-RandomDialogRPMinimapToggle = CreateFrame(
-    "CheckButton",
-    "RandomDialogRPMinimapToggle",
-    managerFrame,
-    "UICheckButtonTemplate"
-)
-RandomDialogRPMinimapToggle:SetSize(26, 26)
-RandomDialogRPMinimapToggle:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 295, -80)
-RandomDialogRPMinimapToggle.label = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-RandomDialogRPMinimapToggle.label:SetPoint("LEFT", RandomDialogRPMinimapToggle, "RIGHT", 2, 0)
-RandomDialogRPMinimapToggle:SetScript("OnClick", function(self)
-    SetMinimapButtonVisible(self:GetChecked())
-end)
-
-wildcardSettingsTitle = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-wildcardSettingsHint = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-wildcardSettingsHint:SetWidth(490)
-wildcardSettingsHint:SetJustifyH("LEFT")
-wildcardSettingsHint:SetWordWrap(true)
-
-wildcardTermLabels = {}
-wildcardTermFields = {}
-local wildcardTermOptions = {
-    { key = "default", label = "wildcardDefaultLabel" },
-    { key = "shift", label = "wildcardShiftLabel" },
-    { key = "ctrl", label = "wildcardCtrlLabel" },
-    { key = "alt", label = "wildcardAltLabel" }
-}
-for _, option in ipairs(wildcardTermOptions) do
-    local key = option.key
-    local label = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    label:SetText(L(option.label))
-    wildcardTermLabels[key] = label
-
-    local field = CreateFrame("EditBox", nil, managerFrame, "InputBoxTemplate")
-    field:SetSize(250, 22)
-    field:SetAutoFocus(false)
-    field:SetScript("OnTextChanged", function(self)
-        if type(RandomDialogRPDB.wildcardTerms) ~= "table" then
-            RandomDialogRPDB.wildcardTerms = {}
-        end
-        RandomDialogRPDB.wildcardTerms[key] = self:GetText() or ""
-        RandomDialogRP_Profiles.SaveActive()
-    end)
-    wildcardTermFields[key] = field
-end
-
-function LangDropDown_OnClick(self)
-    RandomDialogRPDB.language = self.value
-    UIDropDownMenu_SetSelectedValue(langDropDown, RandomDialogRPDB.language)
-    UIDropDownMenu_SetText(langDropDown, RandomDialogRPDB.language == "ptBR" and "Português" or "English")
-    RefreshMainPanelLabels()
-    RefreshChatChannelDropDown()
-    RefreshManagerUI()
-    if RefreshProfileUI then RefreshProfileUI() end
-    if RefreshPersonalityUI then RefreshPersonalityUI() end
-end
-
-function LangDropDown_Initialize(self, level)
-    local info = UIDropDownMenu_CreateInfo()
-    info.text = "English"
-    info.value = "enUS"
-    info.func = LangDropDown_OnClick
-    info.checked = (RandomDialogRPDB.language == "enUS")
-    UIDropDownMenu_AddButton(info, level)
-
-    info = UIDropDownMenu_CreateInfo()
-    info.text = "Português"
-    info.value = "ptBR"
-    info.func = LangDropDown_OnClick
-    info.checked = (RandomDialogRPDB.language == "ptBR")
-    UIDropDownMenu_AddButton(info, level)
-end
-UIDropDownMenu_Initialize(langDropDown, LangDropDown_Initialize)
+RandomDialogRP_ManagerSettings.CreateGeneralControls()
+local wildcardTermOptions = RandomDialogRP_ManagerSettings.wildcardTermOptions
 
 -- Input EditBox
 editBox = CreateFrame("EditBox", nil, managerFrame, "InputBoxTemplate")
@@ -311,6 +175,9 @@ local function CreateManagerTab()
     return tab
 end
 
+categoriesTab = CreateManagerTab()
+categoriesTab:SetSize(108, 28)
+
 phraseTab = CreateManagerTab()
 phraseTab:SetSize(108, 28)
 
@@ -374,7 +241,8 @@ local function ShiftManagerContentRight()
     end
 
     for _, child in ipairs({ managerFrame:GetChildren() }) do
-        if child ~= phraseTab and child ~= settingsTab and child ~= wheelTab and child ~= wildcardTab then
+        if child ~= categoriesTab and child ~= phraseTab and child ~= settingsTab
+            and child ~= wheelTab and child ~= wildcardTab then
             shiftRegion(child)
         end
     end
@@ -390,115 +258,45 @@ managerSectionDivider:ClearAllPoints()
 managerSectionDivider:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 136, -61)
 managerSectionDivider:SetPoint("TOPRIGHT", managerFrame, "TOPRIGHT", -16, -61)
 profileSectionDivider:ClearAllPoints()
-profileSectionDivider:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 136, -130)
-profileSectionDivider:SetPoint("TOPRIGHT", managerFrame, "TOPRIGHT", -16, -130)
-phraseTab:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 9, -76)
+profileSectionDivider:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 136, -153)
+profileSectionDivider:SetPoint("TOPRIGHT", managerFrame, "TOPRIGHT", -16, -153)
+categoriesTab:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 9, -76)
+phraseTab:SetPoint("TOPLEFT", categoriesTab, "BOTTOMLEFT", 0, -7)
 wheelTab:SetPoint("TOPLEFT", phraseTab, "BOTTOMLEFT", 0, -7)
 wildcardTab:SetPoint("TOPLEFT", wheelTab, "BOTTOMLEFT", 0, -7)
 settingsTab:SetPoint("TOPLEFT", wildcardTab, "BOTTOMLEFT", 0, -7)
 
 personalityLabel:ClearAllPoints()
-personalityLabel:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 145, -365)
+personalityLabel:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 145, -408)
 personalityDropDown:ClearAllPoints()
-personalityDropDown:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 135, -375)
+personalityDropDown:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 135, -418)
 UIDropDownMenu_SetWidth(personalityDropDown, 110)
 personalityNameLabel:ClearAllPoints()
-personalityNameLabel:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 310, -365)
+personalityNameLabel:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 310, -408)
 personalityNameBox:ClearAllPoints()
 personalityNameBox:SetSize(135, 22)
-personalityNameBox:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 305, -375)
+personalityNameBox:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 305, -418)
 createPersonalityBtn:ClearAllPoints()
 createPersonalityBtn:SetSize(70, 24)
-createPersonalityBtn:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 445, -375)
+createPersonalityBtn:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 445, -418)
 renamePersonalityBtn:ClearAllPoints()
 renamePersonalityBtn:SetSize(70, 24)
-renamePersonalityBtn:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 519, -375)
+renamePersonalityBtn:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 519, -418)
 deletePersonalityBtn:ClearAllPoints()
 deletePersonalityBtn:SetSize(60, 24)
-deletePersonalityBtn:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 593, -375)
+deletePersonalityBtn:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 593, -418)
 
-categorySettingsTitle = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-categorySettingsTitle:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 145, -351)
-categorySettingsTitle:SetText(L("categorySettingsTitle"))
+local managerContentDivider = managerFrame:CreateTexture(nil, "ARTWORK")
+managerContentDivider:SetColorTexture(0.36, 0.32, 0.17, 0.75)
+managerContentDivider:SetHeight(1)
 
-categorySettingsDivider = managerFrame:CreateTexture(nil, "ARTWORK")
-categorySettingsDivider:SetColorTexture(0.36, 0.32, 0.17, 0.75)
-categorySettingsDivider:SetHeight(1)
-categorySettingsDivider:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 136, -342)
-categorySettingsDivider:SetPoint("TOPRIGHT", managerFrame, "TOPRIGHT", -16, -342)
+local settingsUtilityDivider = managerFrame:CreateTexture(nil, "ARTWORK")
+settingsUtilityDivider:SetColorTexture(0.36, 0.32, 0.17, 0.75)
+settingsUtilityDivider:SetHeight(1)
+settingsUtilityDivider:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 136, -465)
+settingsUtilityDivider:SetPoint("TOPRIGHT", managerFrame, "TOPRIGHT", -16, -465)
 
-emoteWheelSettingsTitle = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-emoteWheelSettingsTitle:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 500, -151)
-
-emoteWheelSettingsDivider = managerFrame:CreateTexture(nil, "ARTWORK")
-emoteWheelSettingsDivider:SetColorTexture(0.36, 0.32, 0.17, 0.75)
-emoteWheelSettingsDivider:SetWidth(1)
-emoteWheelSettingsDivider:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 486, -140)
-emoteWheelSettingsDivider:SetPoint("BOTTOMLEFT", managerFrame, "TOPLEFT", 486, -330)
-
-emoteWheelModeLabel = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-emoteWheelModeLabel:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 500, -181)
-
-emoteWheelModeDropDown = CreateFrame(
-    "Frame",
-    "RandomDialogRPEmoteWheelModeDropDown",
-    managerFrame,
-    "UIDropDownMenuTemplate"
-)
-emoteWheelModeDropDown:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 490, -190)
-UIDropDownMenu_SetWidth(emoteWheelModeDropDown, 145)
-
-emoteWheelRememberPage = CreateFrame(
-    "CheckButton", "RandomDialogRPEmoteWheelRememberPage", managerFrame, "UICheckButtonTemplate"
-)
-emoteWheelRememberPage:SetSize(26, 26)
-emoteWheelRememberPage:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 496, -230)
-emoteWheelRememberPage.label = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-emoteWheelRememberPage.label:SetPoint("LEFT", emoteWheelRememberPage, "RIGHT", 2, 0)
-emoteWheelRememberPage.label:SetWidth(135)
-emoteWheelRememberPage.label:SetJustifyH("LEFT")
-emoteWheelRememberPage.label:SetWordWrap(true)
-emoteWheelRememberPage:SetScript("OnClick", function(self)
-    RandomDialogRP_Wheel.SetRememberPage(self:GetChecked() and true or false)
-end)
-
-emoteWheelBindingHint = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-emoteWheelBindingHint:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 500, -266)
-emoteWheelBindingHint:SetWidth(165)
-emoteWheelBindingHint:SetJustifyH("LEFT")
-emoteWheelBindingHint:SetWordWrap(true)
-
-function EmoteWheelModeDropDown_OnClick(self)
-    RandomDialogRPDB.emoteWheelMode = self.value
-    RandomDialogRP_Profiles.SaveActive()
-    RefreshEmoteWheelSettingsUI()
-    RandomDialogRP_Wheel.Refresh()
-end
-
-function EmoteWheelModeDropDown_Initialize(self, level)
-    for _, option in ipairs({
-        { value = "categories", label = "emoteWheelCategories" },
-        { value = "emotes", label = "emoteWheelEmotes" }
-    }) do
-        local info = UIDropDownMenu_CreateInfo()
-        info.text = L(option.label)
-        info.value = option.value
-        info.func = EmoteWheelModeDropDown_OnClick
-        info.checked = RandomDialogRPDB.emoteWheelMode == option.value
-        UIDropDownMenu_AddButton(info, level)
-    end
-end
-UIDropDownMenu_Initialize(emoteWheelModeDropDown, EmoteWheelModeDropDown_Initialize)
-
-function RefreshEmoteWheelSettingsUI()
-    local mode = RandomDialogRPDB.emoteWheelMode == "emotes" and "emotes" or "categories"
-    UIDropDownMenu_SetSelectedValue(emoteWheelModeDropDown, mode)
-    UIDropDownMenu_SetText(
-        emoteWheelModeDropDown,
-        L(mode == "emotes" and "emoteWheelEmotes" or "emoteWheelCategories")
-    )
-    emoteWheelRememberPage:SetChecked(RandomDialogRPDB.emoteWheel and RandomDialogRPDB.emoteWheel.rememberPage == true)
-end
+RandomDialogRP_ManagerSettings.CreateWheelControls()
 
 local function PlaceManagerControl(control, x, y)
     control:ClearAllPoints()
@@ -506,12 +304,21 @@ local function PlaceManagerControl(control, x, y)
 end
 
 function SetManagerTab(tab)
-    if tab ~= "settings" and tab ~= "wheel" and tab ~= "wildcards" then tab = "phrases" end
+    if tab ~= "categories" and tab ~= "settings" and tab ~= "wheel" and tab ~= "wildcards" then tab = "phrases" end
     selectedManagerTab = tab
+    local showCategories = tab == "categories"
     local showPhrases = tab == "phrases"
     local showSettings = tab == "settings"
     local showWheel = tab == "wheel"
     local showWildcards = tab == "wildcards"
+
+    local dividerY = showCategories and -125 or showPhrases and -176 or showWildcards and -157
+    managerContentDivider:SetShown(not not dividerY)
+    if dividerY then
+        managerContentDivider:ClearAllPoints()
+        managerContentDivider:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 136, dividerY)
+        managerContentDivider:SetPoint("TOPRIGHT", managerFrame, "TOPRIGHT", -16, dividerY)
+    end
 
     if showPhrases then
         PlaceManagerControl(phrasePersonalityLabel, 145, -75)
@@ -529,47 +336,59 @@ function SetManagerTab(tab)
         PlaceManagerControl(phraseSearchLabel, 450, -75)
         PlaceManagerControl(phraseSearchBox, 440, -85)
         phraseSearchBox:SetSize(220, 20)
-        PlaceManagerControl(phraseEntryLabel, 145, -179)
-        PlaceManagerControl(editBox, 135, -190)
+        PlaceManagerControl(phraseEntryLabel, 145, -187)
+        PlaceManagerControl(editBox, 135, -200)
         editBox:SetSize(300, 20)
-        PlaceManagerControl(scrollFrame, 135, -222)
+        PlaceManagerControl(scrollFrame, 135, -234)
         scrollFrame:SetSize(520, 230)
+    elseif showCategories then
+        PlaceManagerControl(phrasePersonalityLabel, 145, -75)
+        PlaceManagerControl(phrasePersonalityDropDown, 135, -85)
+        UIDropDownMenu_SetWidth(phrasePersonalityDropDown, 110)
+        PlaceManagerControl(categorySectionLabel, 300, -75)
+        PlaceManagerControl(catDropDown, 290, -85)
+        UIDropDownMenu_SetWidth(catDropDown, 110)
+        PlaceManagerControl(addCategoryBtn, 445, -88)
+        PlaceManagerControl(deleteCategoryBtn, 518, -88)
+        PlaceManagerControl(categoryNameFieldLabel, 145, -145)
+        PlaceManagerControl(categoryNameBox, 140, -165)
+        categoryNameBox:SetSize(135, 22)
+        PlaceManagerControl(categoryIconLabel, 283, -145)
+        PlaceManagerControl(categoryTargetLabel, 335, -145)
+        PlaceManagerControl(categoryTargetDropDown, 325, -162)
+        PlaceManagerControl(saveCategoryBtn, 145, -215)
+        PlaceManagerControl(cancelCategoryBtn, 233, -215)
     elseif showSettings then
         PlaceManagerControl(languageSectionLabel, 145, -75)
         PlaceManagerControl(langDropDown, 135, -85)
         PlaceManagerControl(RandomDialogRPMinimapToggle, 295, -80)
-        PlaceManagerControl(personalityLabel, 145, -380)
-        PlaceManagerControl(personalityDropDown, 135, -390)
+        PlaceManagerControl(RandomDialogRPVersionChannelToggle, 145, -115)
+        PlaceManagerControl(personalityLabel, 145, -408)
+        PlaceManagerControl(personalityDropDown, 135, -418)
         UIDropDownMenu_SetWidth(personalityDropDown, 110)
-        PlaceManagerControl(personalityNameLabel, 310, -380)
-        PlaceManagerControl(personalityNameBox, 305, -390)
+        PlaceManagerControl(personalityNameLabel, 310, -408)
+        PlaceManagerControl(personalityNameBox, 305, -418)
         personalityNameBox:SetSize(135, 22)
-        PlaceManagerControl(createPersonalityBtn, 445, -390)
-        PlaceManagerControl(renamePersonalityBtn, 519, -390)
-        PlaceManagerControl(deletePersonalityBtn, 593, -390)
-        PlaceManagerControl(categorySectionLabel, 145, -435)
-        PlaceManagerControl(catDropDown, 135, -445)
-        UIDropDownMenu_SetWidth(catDropDown, 110)
-        PlaceManagerControl(categoryNameFieldLabel, 310, -435)
-        PlaceManagerControl(categoryNameBox, 305, -445)
-        categoryNameBox:SetSize(135, 22)
+        PlaceManagerControl(createPersonalityBtn, 445, -418)
+        PlaceManagerControl(renamePersonalityBtn, 519, -418)
+        PlaceManagerControl(deletePersonalityBtn, 593, -418)
     elseif showWildcards then
         PlaceManagerControl(wildcardSettingsTitle, 145, -75)
         PlaceManagerControl(wildcardSettingsHint, 145, -105)
-        PlaceManagerControl(wildcardTermLabels.default, 145, -157)
-        PlaceManagerControl(wildcardTermFields.default, 320, -150)
-        PlaceManagerControl(wildcardTermLabels.shift, 145, -197)
-        PlaceManagerControl(wildcardTermFields.shift, 320, -190)
-        PlaceManagerControl(wildcardTermLabels.ctrl, 145, -237)
-        PlaceManagerControl(wildcardTermFields.ctrl, 320, -230)
-        PlaceManagerControl(wildcardTermLabels.alt, 145, -277)
-        PlaceManagerControl(wildcardTermFields.alt, 320, -270)
+        PlaceManagerControl(wildcardTermLabels.default, 145, -184)
+        PlaceManagerControl(wildcardTermFields.default, 320, -177)
+        PlaceManagerControl(wildcardTermLabels.shift, 145, -224)
+        PlaceManagerControl(wildcardTermFields.shift, 320, -217)
+        PlaceManagerControl(wildcardTermLabels.ctrl, 145, -264)
+        PlaceManagerControl(wildcardTermFields.ctrl, 320, -257)
+        PlaceManagerControl(wildcardTermLabels.alt, 145, -304)
+        PlaceManagerControl(wildcardTermFields.alt, 320, -297)
     end
 
-    phrasePersonalityLabel:SetShown(showPhrases)
-    phrasePersonalityDropDown:SetShown(showPhrases)
-    categorySectionLabel:SetShown(showPhrases or showSettings)
-    catDropDown:SetShown(showPhrases or showSettings)
+    phrasePersonalityLabel:SetShown(showPhrases or showCategories)
+    phrasePersonalityDropDown:SetShown(showPhrases or showCategories)
+    categorySectionLabel:SetShown(showPhrases or showCategories)
+    catDropDown:SetShown(showPhrases or showCategories)
     phraseRaceLabel:SetShown(showPhrases)
     phraseRaceDropDown:SetShown(showPhrases)
     phraseClassLabel:SetShown(showPhrases)
@@ -581,8 +400,9 @@ function SetManagerTab(tab)
     actionBtn:SetShown(showPhrases)
     cancelEditBtn:SetShown(showPhrases and editingIndex ~= nil)
     scrollFrame:SetShown(showPhrases)
-    categorySettingsTitle:SetShown(showSettings)
-    categorySettingsDivider:SetShown(showSettings)
+    personalitySettingsTitle:SetShown(showSettings)
+    personalitySettingsDivider:SetShown(showSettings)
+    settingsUtilityDivider:SetShown(showSettings)
     emoteWheelSettingsTitle:SetShown(showSettings)
     emoteWheelSettingsDivider:SetShown(showSettings)
     emoteWheelModeLabel:SetShown(showSettings)
@@ -590,16 +410,31 @@ function SetManagerTab(tab)
     emoteWheelRememberPage:SetShown(showSettings)
     emoteWheelRememberPage.label:SetShown(showSettings)
     emoteWheelBindingHint:SetShown(showSettings)
-    categoryNameFieldLabel:SetShown(showSettings)
-    categoryNameBox:SetShown(showSettings)
-    addCategoryBtn:SetShown(showSettings)
-    renameCategoryBtn:SetShown(showSettings)
-    deleteCategoryBtn:SetShown(showSettings)
-    categoryIconBtn:SetShown(showSettings)
+    categoryNameFieldLabel:SetShown(showCategories)
+    categoryNameBox:SetShown(showCategories)
+    categoryIconLabel:SetShown(showCategories)
+    categoryTargetLabel:SetShown(showCategories)
+    categoryTargetDropDown:SetShown(showCategories)
+    addCategoryBtn:SetShown(showCategories)
+    saveCategoryBtn:SetShown(showCategories)
+    cancelCategoryBtn:SetShown(showCategories)
+    deleteCategoryBtn:SetShown(showCategories and not RandomDialogRP_CategoryUI.IsNew())
+    categoryIconBtn:SetShown(showCategories)
+    if showCategories or showPhrases then
+        local isNew = showCategories and RandomDialogRP_CategoryUI.IsNew()
+        if isNew then
+            UIDropDownMenu_SetSelectedValue(catDropDown, nil)
+        else
+            UIDropDownMenu_SetSelectedValue(catDropDown, selectedCategory)
+        end
+        UIDropDownMenu_SetText(catDropDown, isNew and L("newCategory") or GetCategoryLabel(selectedCategory))
+    end
     languageSectionLabel:SetShown(showSettings)
     langDropDown:SetShown(showSettings)
     RandomDialogRPMinimapToggle:SetShown(showSettings)
     RandomDialogRPMinimapToggle.label:SetShown(showSettings)
+    RandomDialogRPVersionChannelToggle:SetShown(showSettings)
+    RandomDialogRPVersionChannelToggle.label:SetShown(showSettings)
     wildcardSettingsTitle:SetShown(showWildcards)
     wildcardSettingsHint:SetShown(showWildcards)
     for _, option in ipairs(wildcardTermOptions) do
@@ -635,8 +470,9 @@ function SetManagerTab(tab)
         if showWheel then RefreshWheelEditor() end
     end
 
-    for _, tabButton in ipairs({ phraseTab, settingsTab, wheelTab, wildcardTab }) do
-        local selected = (tabButton == phraseTab and showPhrases)
+    for _, tabButton in ipairs({ categoriesTab, phraseTab, settingsTab, wheelTab, wildcardTab }) do
+        local selected = (tabButton == categoriesTab and showCategories)
+            or (tabButton == phraseTab and showPhrases)
             or (tabButton == settingsTab and showSettings)
             or (tabButton == wheelTab and showWheel)
             or (tabButton == wildcardTab and showWildcards)
@@ -654,104 +490,14 @@ function SetManagerTab(tab)
     if showSettings and RefreshProfileUI then RefreshProfileUI() end
 end
 
-local tutorialFrame = CreateFrame("Frame", "RandomDialogRPTutorialFrame", UIParent, "BackdropTemplate")
-tutorialFrame:SetSize(520, 480)
-RegisterResponsiveFrame(tutorialFrame)
-tutorialFrame:SetFrameStrata("FULLSCREEN_DIALOG")
-tutorialFrame:SetFrameLevel(managerFrame:GetFrameLevel() + 10)
-tutorialFrame:SetToplevel(true)
-tutorialFrame:SetClampedToScreen(true)
-tutorialFrame:EnableMouse(true)
-tutorialFrame:SetPoint("CENTER")
-tutorialFrame:SetBackdrop({
-    bgFile = "Interface\\Buttons\\WHITE8X8",
-    edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-    tile = false, tileSize = 16, edgeSize = 16,
-    insets = { left = 4, right = 4, top = 4, bottom = 4 }
-})
-tutorialFrame:SetBackdropColor(0.045, 0.04, 0.028, 1)
-tutorialFrame:SetBackdropBorderColor(0.36, 0.32, 0.17, 1)
-tutorialFrame:HookScript("OnShow", function(self) self:Raise() end)
-tutorialFrame:Hide()
-
-local tutorialTitle = tutorialFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-tutorialTitle:SetPoint("TOPLEFT", tutorialFrame, "TOPLEFT", 28, -24)
-tutorialTitle:SetWidth(450)
-tutorialTitle:SetJustifyH("LEFT")
-
-local tutorialScroll = CreateFrame("ScrollFrame", "RandomDialogRPTutorialScrollFrame", tutorialFrame, "UIPanelScrollFrameTemplate")
-tutorialScroll:SetPoint("TOPLEFT", tutorialTitle, "BOTTOMLEFT", 0, -18)
-tutorialScroll:SetPoint("BOTTOMRIGHT", tutorialFrame, "BOTTOMRIGHT", -42, 65)
-tutorialScroll:EnableMouseWheel(true)
-tutorialScroll:SetScript("OnMouseWheel", function(self, delta)
-    self:SetVerticalScroll(math.max(0, math.min(
-        self:GetVerticalScrollRange(), self:GetVerticalScroll() - delta * 32
-    )))
-end)
-
-local tutorialContent = CreateFrame("Frame", nil, tutorialScroll)
-tutorialContent:SetSize(450, 1)
-tutorialScroll:SetScrollChild(tutorialContent)
-
-local tutorialBody = tutorialContent:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-tutorialBody:SetPoint("TOPLEFT", tutorialContent, "TOPLEFT", 0, 0)
-tutorialBody:SetWidth(444)
-tutorialBody:SetJustifyH("LEFT")
-tutorialBody:SetJustifyV("TOP")
-tutorialBody:SetWordWrap(true)
-tutorialBody:SetSpacing(3)
-
-local tutorialCloseBtn = CreateFrame("Button", nil, tutorialFrame, "UIPanelButtonTemplate")
-tutorialCloseBtn:SetSize(120, 26)
-tutorialCloseBtn:SetPoint("BOTTOM", tutorialFrame, "BOTTOM", 0, 20)
-tutorialCloseBtn:SetScript("OnClick", function() tutorialFrame:Hide() end)
-RandomDialogRP_UI.StyleButton(tutorialCloseBtn)
-
-local function ShowTutorial()
-    tutorialFrame:Show()
-    tutorialTitle:SetText(L("tutorialTitle"))
-    tutorialBody:SetText(L("tutorialBody"))
-    tutorialContent:SetHeight(math.max(1, tutorialBody:GetStringHeight() + 8))
-    tutorialScroll:SetVerticalScroll(0)
-    tutorialCloseBtn:SetText(L("tutorialCloseBtn"))
-    tutorialFrame:Raise()
-end
-
--- Increment when a new feature should be introduced outside a major/minor release.
-local tutorialRevision = 6
-local tutorialVersionWarningShown = false
-
-local function MaybeShowTutorial()
-    local seenRevision = tonumber(RandomDialogRPDB.tutorialVersion) or 0
-    local major, minor = string.match(addonVersion, "^(%d+)%.(%d+)")
-    major, minor = tonumber(major), tonumber(minor)
-    if not major and not tutorialVersionWarningShown then
-        print("|cFFFF0000[RandomDialogRP]|r " .. L("tutorialVersionUnavailable"))
-        tutorialVersionWarningShown = true
-    end
-
-    local seenMajor = tonumber(RandomDialogRPDB.tutorialReleaseMajor)
-    local seenMinor = tonumber(RandomDialogRPDB.tutorialReleaseMinor)
-    local newRelease = major and (not seenMajor or not seenMinor
-        or major > seenMajor or (major == seenMajor and minor > seenMinor))
-
-    if seenRevision >= tutorialRevision and not newRelease then return end
-
-    RandomDialogRPDB.tutorialVersion = math.max(seenRevision, tutorialRevision)
-    if newRelease then
-        RandomDialogRPDB.tutorialReleaseMajor = major
-        RandomDialogRPDB.tutorialReleaseMinor = minor
-    end
-    ShowTutorial()
-end
-
 table.insert(UISpecialFrames, "RandomDialogRPManager")
-table.insert(UISpecialFrames, "RandomDialogRPTutorialFrame")
 
+categoriesTab.label:SetText(L("categoriesTab"))
 phraseTab.label:SetText(L("phrasesTab"))
 settingsTab.label:SetText(L("settingsTab"))
 wheelTab.label:SetText(L("wheelTab"))
 wildcardTab.label:SetText(L("wildcardTab"))
+categoriesTab:SetScript("OnClick", function() SetManagerTab("categories") end)
 phraseTab:SetScript("OnClick", function() SetManagerTab("phrases") end)
 settingsTab:SetScript("OnClick", function() SetManagerTab("settings") end)
 wheelTab:SetScript("OnClick", function() SetManagerTab("wheel") end)
@@ -881,68 +627,6 @@ function CreateEmoteSelector(parent, categoryData, phrases, phraseIndex)
     return selector
 end
 
-function CreateIconSelector()
-    local selector = categoryIconBtn
-    local popup = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
-    popup:SetSize(300, 235)
-    popup:SetFrameStrata("TOOLTIP")
-    popup:SetToplevel(true)
-    popup:EnableMouse(true)
-    popup:SetBackdrop({
-        bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
-        edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
-        tile = true, tileSize = 32, edgeSize = 16,
-        insets = { left = 4, right = 4, top = 4, bottom = 4 }
-    })
-    popup:SetBackdropColor(0, 0, 0, 0.75)
-    popup:SetBackdropBorderColor(0.65, 0.65, 0.65, 1)
-    popup:Hide()
-
-    local scroll = CreateFrame("ScrollFrame", nil, popup, "UIPanelScrollFrameTemplate")
-    scroll:SetPoint("TOPLEFT", popup, "TOPLEFT", 5, -5)
-    scroll:SetPoint("BOTTOMRIGHT", popup, "BOTTOMRIGHT", -25, 5)
-    local columns = 6
-    local iconSize = 38
-    local content = CreateFrame("Frame", nil, scroll)
-    content:SetSize(columns * iconSize, math.ceil(#iconOptions / columns) * iconSize)
-    scroll:SetScrollChild(content)
-
-    for index, texturePath in ipairs(iconOptions) do
-        local iconButton = CreateFrame("Button", nil, content)
-        iconButton:SetSize(34, 34)
-        local column = (index - 1) % columns
-        local row = math.floor((index - 1) / columns)
-        iconButton:SetPoint("TOPLEFT", content, "TOPLEFT", column * iconSize, -row * iconSize)
-        local texture = iconButton:CreateTexture(nil, "ARTWORK")
-        texture:SetAllPoints()
-        texture:SetTexture(texturePath)
-        iconButton:SetScript("OnClick", function()
-            local categoryData = GetPhraseCategoryData(currentPersonality, selectedCategory, nil, nil, false)
-            categoryData.icon = texturePath
-            categoryIcon:SetTexture(texturePath)
-            popup:Hide()
-            if selectedPhraseRace == currentRace then RefreshActionButtons() end
-        end)
-    end
-
-    selector:SetScript("OnClick", function()
-        if popup:IsShown() then
-            popup:Hide()
-        else
-            popup:ClearAllPoints()
-            popup:SetPoint("TOPLEFT", selector, "BOTTOMLEFT", 0, -2)
-            popup:SetFrameLevel(managerFrame:GetFrameLevel() + 10)
-            popup:Show()
-            popup:Raise()
-        end
-    end)
-    managerFrame:HookScript("OnHide", function()
-        popup:Hide()
-    end)
-end
-
-CreateIconSelector()
-
 function RefreshPhraseRows()
     for _, row in ipairs(phraseRows) do row:Hide() end
     phraseRows = {}
@@ -1050,14 +734,17 @@ end
 phraseSearchBox:SetScript("OnTextChanged", RefreshPhraseRows)
 
 RefreshManagerUI = function()
+    RandomDialogRP_CategoryUI.Refresh()
     managerTitle:SetText(L("managerTitle"))
+    categoriesTab.label:SetText(L("categoriesTab"))
     phraseTab.label:SetText(L("phrasesTab"))
     settingsTab.label:SetText(L("settingsTab"))
     wheelTab.label:SetText(L("wheelTab"))
     wildcardTab.label:SetText(L("wildcardTab"))
     phrasePersonalityLabel:SetText(L("personalityLabel"))
     categorySectionLabel:SetText(L("categoryLabel"))
-    categorySettingsTitle:SetText(L("categorySettingsTitle"))
+    personalitySettingsTitle:SetText(L("personalitySettingsTitle"))
+    categoryTargetLabel:SetText(L("categoryTargetLabel"))
     emoteWheelSettingsTitle:SetText(L("emoteWheelSettingsTitle"))
     wildcardSettingsTitle:SetText(L("wildcardSettingsTitle"))
     wildcardSettingsHint:SetText(L("wildcardSettingsHint"))
@@ -1076,6 +763,7 @@ RefreshManagerUI = function()
     RefreshEmoteWheelSettingsUI()
     phraseSearchLabel:SetText(L("searchLabel"))
     categoryNameFieldLabel:SetText(L("categoryName"))
+    categoryIconLabel:SetText(L("categoryIcon"))
     phraseEntryLabel:SetText(L("phraseLabel"))
     phraseRaceLabel:SetText(L("raceLabel"))
     phraseClassLabel:SetText(L("phraseClassLabel"))
@@ -1084,13 +772,13 @@ RefreshManagerUI = function()
     RandomDialogRPMinimapToggle:SetChecked(
         not RandomDialogRPDB.minimap or RandomDialogRPDB.minimap.visible ~= false
     )
+    RandomDialogRPVersionChannelToggle.label:SetText(L("versionChannelToggle"))
+    RandomDialogRPVersionChannelToggle:SetChecked(RandomDialogRPDB.versionSharedChannel == true)
     SetManagerTab(selectedManagerTab)
     RandomDialogRP_Wheel.Refresh()
 
     UIDropDownMenu_SetSelectedValue(phraseRaceDropDown, selectedPhraseRace)
     UIDropDownMenu_SetText(phraseRaceDropDown, selectedPhraseRace)
-    UIDropDownMenu_SetSelectedValue(catDropDown, selectedCategory)
-    UIDropDownMenu_SetText(catDropDown, GetCategoryLabel(selectedCategory, selectedPhraseRace))
     RefreshPhraseClassDropDown()
     
     UIDropDownMenu_SetSelectedValue(langDropDown, RandomDialogRPDB.language)
@@ -1100,10 +788,8 @@ RefreshManagerUI = function()
     actionBtn:SetText(editingIndex and L("updateBtn") or L("addBtn"))
     cancelEditBtn:SetText(L("cancelBtn"))
     cancelEditBtn:SetShown(selectedManagerTab == "phrases" and editingIndex ~= nil)
-    categoryNameBox:SetText(GetCategoryLabel(selectedCategory, selectedPhraseRace))
-    categoryIcon:SetTexture(GetCategoryIcon(selectedCategory, selectedPhraseRace))
     addCategoryBtn:SetText(L("addCategoryBtn"))
-    renameCategoryBtn:SetText(L("renameCategoryBtn"))
+    cancelCategoryBtn:SetText(L("cancelBtn"))
     deleteCategoryBtn:SetText(L("deleteCategoryBtn"))
     if resetDataBtn then resetDataBtn:SetText(L("resetBtn")) end
     if tutorialBtn then tutorialBtn:SetText(L("tutorialBtn")) end
@@ -1118,85 +804,6 @@ RefreshManagerUI = function()
 
     RefreshPhraseRows()
 end
-
-function GetEnteredCategoryName()
-    local name = categoryNameBox:GetText() or ""
-    return string.gsub(name, "^%s*(.-)%s*$", "%1")
-end
-
-function CategoryNameExists(name, ignoredCategory)
-    local normalizedName = string.lower(name)
-    if normalizedName == "classphrases" or normalizedName == "classphrasedefaultsversion" then
-        return true
-    end
-    for _, category in ipairs(GetCategories(selectedPhraseRace)) do
-        if category ~= ignoredCategory and string.lower(GetCategoryLabel(category, selectedPhraseRace)) == string.lower(name) then
-            return true
-        end
-    end
-    return false
-end
-
-addCategoryBtn:SetScript("OnClick", function()
-    local name = GetEnteredCategoryName()
-    if name == "" or CategoryNameExists(name) then
-        print("|cFFFF0000[RandomDialogRP]|r " .. L("categoryExists"))
-        return
-    end
-    local personalityData = RandomDialogRP_CustomDB[currentPersonality]
-    personalityData[name] = {
-        races = {},
-        classes = {},
-        label = name,
-        icon = "Interface\\Icons\\INV_Misc_QuestionMark"
-    }
-    table.insert(personalityData.categoryOrder, name)
-    RandomDialogRP_Wheel.AddNewCategory(name)
-    selectedCategory = name
-    categoryNameBox:SetText("")
-    if selectedPhraseRace == currentRace then RefreshActionButtons() end
-    RefreshManagerUI()
-    print("|cFF00FF00[RandomDialogRP]|r " .. L("categoryAdded"))
-end)
-
-renameCategoryBtn:SetScript("OnClick", function()
-    local name = GetEnteredCategoryName()
-    if name == "" or CategoryNameExists(name, selectedCategory) then
-        print("|cFFFF0000[RandomDialogRP]|r " .. L("categoryExists"))
-        return
-    end
-    if name == GetCategoryLabel(selectedCategory) then return end
-    local personalityData = RandomDialogRP_CustomDB[currentPersonality]
-    if IsBuiltinCategory(selectedCategory) then
-        personalityData[selectedCategory].label = name
-    elseif name == selectedCategory then
-        personalityData[selectedCategory].label = name
-    else
-        local oldCategory = selectedCategory
-        personalityData[name] = personalityData[oldCategory]
-        personalityData[name].label = name
-        personalityData[oldCategory] = nil
-        for index, category in ipairs(personalityData.categoryOrder) do
-            if category == oldCategory then personalityData.categoryOrder[index] = name; break end
-        end
-        RandomDialogRP_Wheel.RenameCategory(oldCategory, name)
-        selectedCategory = name
-    end
-    if selectedPhraseRace == currentRace then RefreshActionButtons() end
-    RefreshManagerUI()
-    print("|cFF00FF00[RandomDialogRP]|r " .. L("categoryUpdated"))
-end)
-
-deleteCategoryBtn:SetScript("OnClick", function()
-    if IsBuiltinCategory(selectedCategory) then
-        print("|cFFFF0000[RandomDialogRP]|r " .. L("cannotDeleteCategory"))
-        return
-    end
-    StaticPopup_Show("RANDOMDIALOGRP_DELETE_CATEGORY_CONFIRM", nil, nil, {
-        race = selectedPhraseRace,
-        category = selectedCategory
-    })
-end)
 
 actionBtn:SetScript("OnClick", function()
     local text = editBox:GetText()
@@ -1246,41 +853,6 @@ warningText = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontRedSmall")
 warningText:SetPoint("BOTTOM", managerFrame, "BOTTOM", 0, 45)
 warningText:SetText(L("reloadWarning"))
 
-StaticPopupDialogs["RANDOMDIALOGRP_DELETE_CATEGORY_CONFIRM"] = {
-    text = "",
-    button1 = YES,
-    button2 = NO,
-    hideOnEscape = true,
-    timeout = 0,
-    whileDead = true,
-    preferredIndex = 3,
-    OnShow = function(dialog)
-        dialog.Text:SetFormattedText(L("deleteCategoryConfirm"), dialog.data.category)
-    end,
-    OnAccept = function(_, data)
-        local personalityData = RandomDialogRP_CustomDB[currentPersonality]
-        if not personalityData or not personalityData[data.category] or IsBuiltinCategory(data.category) then
-            return
-        end
-
-        personalityData[data.category] = nil
-        RandomDialogRP_Wheel.DeleteCategory(data.category)
-        for index, category in ipairs(personalityData.categoryOrder) do
-            if category == data.category then
-                table.remove(personalityData.categoryOrder, index)
-                break
-            end
-        end
-
-        selectedCategory = GetCategories()[1]
-        editingIndex = nil
-        editBox:SetText("")
-        if selectedPhraseRace == currentRace then RefreshActionButtons() end
-        RefreshManagerUI()
-        print("|cFF00FF00[RandomDialogRP]|r " .. L("categoryRemoved"))
-    end
-}
-
 StaticPopupDialogs["RANDOMDIALOGRP_RESET_CONFIRM"] = {
     text = "",
     button1 = YES,
@@ -1293,6 +865,9 @@ StaticPopupDialogs["RANDOMDIALOGRP_RESET_CONFIRM"] = {
         dialog.Text:SetText(L("resetConfirm"))
     end,
     OnAccept = function()
+        if RandomDialogRPDB.versionSharedChannel then
+            RandomDialogRP_VersionCheck.SetSharedChannel(false)
+        end
         RandomDialogRPDB = {}
         RandomDialogRP_CustomDB = {}
         RandomDialogRP_Profiles.ActivateCurrent()
@@ -1343,25 +918,6 @@ saveReloadBtn:SetScript("OnClick", function()
     ReloadUI()
 end)
 
-tutorialBtn = CreateFrame("Button", nil, managerFrame, "UIPanelButtonTemplate")
-tutorialBtn:SetSize(140, 24)
-tutorialBtn:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 480, -85)
-tutorialBtn:SetText(L("tutorialBtn"))
-RandomDialogRP_UI.StyleButton(tutorialBtn)
-tutorialBtn:SetScript("OnClick", ShowTutorial)
-tutorialBtn:HookScript("OnEnter", function(self)
-    GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:SetText(L("tutorialTooltip"), 1, 1, 1)
-    GameTooltip:Show()
-end)
-tutorialBtn:HookScript("OnLeave", function()
-    GameTooltip:Hide()
-end)
-tutorialBtn:SetShown(selectedManagerTab == "settings")
-
-frame:HookScript("OnShow", MaybeShowTutorial)
-managerFrame:HookScript("OnShow", MaybeShowTutorial)
-
 configBtn:SetScript("OnClick", function()
     if managerFrame:IsShown() then
         managerFrame:Hide()
@@ -1395,7 +951,7 @@ for _, label in ipairs({ managerFrame:GetRegions() }) do
 end
 
 for _, button in ipairs({
-    addCategoryBtn, renameCategoryBtn, deleteCategoryBtn, categoryIconBtn,
+    addCategoryBtn, saveCategoryBtn, cancelCategoryBtn, deleteCategoryBtn, categoryIconBtn,
     createPersonalityBtn, renamePersonalityBtn, deletePersonalityBtn,
     createProfileBtn, saveProfileBtn, loadProfileBtn, renameProfileBtn, deleteProfileBtn,
 }) do

@@ -16,13 +16,14 @@ assert(RandomDialogRPDB.wildcardTerms.ctrl == "" and RandomDialogRPDB.wildcardTe
 
 RandomDialogRPDB.emoteWheelMode = "categories"
 RandomDialogRPDB.wildcardTerms.shift = "allies"
+RandomDialogRP_CustomDB.Default = { greeting = { targetType = "friendly" } }
 RandomDialogRP_Profiles.SaveActive()
 RandomDialogRPDB.profiles.Second = {
     settings = {
         emoteWheelMode = "categories",
         wildcardTerms = { default = "pal", alt = "pals" }
     },
-    custom = {}
+    custom = { Default = { greeting = { targetType = "enemy" } } }
 }
 
 assert(RandomDialogRP_Profiles.Activate("Second"))
@@ -30,6 +31,7 @@ assert(RandomDialogRPDB.emoteWheelMode == "categories")
 assert(RandomDialogRPDB.wildcardTerms.default == "pal")
 assert(RandomDialogRPDB.wildcardTerms.shift == "")
 assert(RandomDialogRPDB.wildcardTerms.alt == "pals")
+assert(RandomDialogRP_CustomDB.Default.greeting.targetType == "enemy")
 RandomDialogRPDB.emoteWheelMode = "emotes"
 RandomDialogRPDB.wildcardTerms.default = "companion"
 RandomDialogRP_Profiles.SaveActive()
@@ -47,6 +49,7 @@ assert(RandomDialogRPDB.emoteWheelMode == "categories")
 assert(RandomDialogRPDB.wildcardTerms.default == "friend")
 assert(RandomDialogRPDB.wildcardTerms.shift == "allies")
 assert(RandomDialogRPDB.wildcardTerms.alt == "")
+assert(RandomDialogRP_CustomDB.Default.greeting.targetType == "friendly")
 assert(RandomDialogRPDB.emoteWheel.emotes == nil)
 assert(RandomDialogRPDB.emoteWheel.categories.Default == nil)
 assert(RandomDialogRPDB.emoteWheel.position == nil)

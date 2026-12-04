@@ -365,6 +365,20 @@ function GetCategoryIcon(category)
     return (catNode and catNode.icon) or RandomDialogRP_Icons[category] or "Interface\\Icons\\INV_Misc_QuestionMark"
 end
 
+function GetCategoryTargetType(category)
+    local pData = RandomDialogRP_CustomDB[currentPersonality]
+    local catNode = pData and pData[category]
+    if not catNode or catNode.targetType == nil then return "all" end
+    return catNode.targetType
+end
+
+local function TargetMatchesCategory(targetType)
+    if targetType == "all" or not UnitExists("target") then return true end
+    if targetType == "friendly" then return UnitIsFriend("player", "target") and true or false end
+    if targetType == "enemy" then return UnitIsEnemy("player", "target") and true or false end
+    return false
+end
+
 function GetPhraseText(phrase)
     return type(phrase) == "table" and phrase.text or phrase
 end
@@ -445,6 +459,17 @@ function GetActionPhraseData(category)
 end
 
 function ExecuteRP(category)
+    local targetType = GetCategoryTargetType(category)
+    if targetType ~= "all" and targetType ~= "friendly" and targetType ~= "enemy" then
+        print("|cFFFF0000[RandomDialogRP]|r " .. L("categoryTargetInvalid"))
+        return
+    end
+    local targetMatches = TargetMatchesCategory(targetType)
+    local channel = RandomDialogRPDB.chatChannel or "SAY"
+    if not targetMatches and channel == "WHISPER" then
+        print("|cFFFF0000[RandomDialogRP]|r " .. L("categoryTargetWhisperMismatch"))
+        return
+    end
     local classData, raceData = GetActionPhraseData(category)
     local classPhrases = classData and classData.phrases or {}
     local racePhrases = raceData and raceData.phrases or {}
@@ -480,10 +505,9 @@ function ExecuteRP(category)
 
     local phrase = phrases[index]
     local basePhrase = GetPhraseText(phrase)
-    local target = GetTargetName()
+    local target = targetMatches and GetTargetName() or GetNoTargetWildcard()
     local formattedPhrase = string.format(basePhrase, target)
 
-    local channel = RandomDialogRPDB.chatChannel or "SAY"
     if channel == "WHISPER" then
         local targetName = GetWhisperTarget()
         if not targetName or targetName == "" then
@@ -501,7 +525,7 @@ function ExecuteRP(category)
 
     recentPhraseSelections[selectionKey] = { index = index, time = now }
     local emote = GetPhraseEmote(phrase, { emote = activeEmote })
-    if emote then
+    if emote and targetMatches then
         RandomDialogRP_UI.PerformEmote(emote)
     end
 end

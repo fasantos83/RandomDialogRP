@@ -1,6 +1,6 @@
 -- Profile manager UI.
 managerFrame = CreateFrame("Frame", "RandomDialogRPManager", UIParent, "BackdropTemplate")
-managerFrame:SetSize(700, 560)
+managerFrame:SetSize(700, 600)
 managerFrame:SetFrameStrata("DIALOG")
 managerFrame:SetToplevel(true)
 managerFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
@@ -248,7 +248,7 @@ StaticPopupDialogs["RANDOMDIALOGRP_DELETE_PERSONALITY_CONFIRM"] = {
 }
 
 profileTitle = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-profileTitle:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 20, -141)
+profileTitle:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 20, -164)
 
 profileSectionDivider = managerFrame:CreateTexture(nil, "ARTWORK")
 profileSectionDivider:SetColorTexture(0.65, 0.65, 0.65, 0.55)
@@ -257,15 +257,15 @@ profileSectionDivider:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 16, -130)
 profileSectionDivider:SetPoint("TOPRIGHT", managerFrame, "TOPRIGHT", -16, -130)
 
 currentProfileText = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-currentProfileText:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 20, -160)
+currentProfileText:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 20, -183)
 
 profileDropDown = CreateFrame("Frame", "RandomDialogRPProfileDropDown", managerFrame, "UIDropDownMenuTemplate")
 profileSelectText = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-profileSelectText:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 20, -178)
+profileSelectText:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 20, -201)
 profileSelectText:SetWidth(300)
 profileSelectText:SetJustifyH("LEFT")
 
-profileDropDown:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 10, -202)
+profileDropDown:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 10, -225)
 UIDropDownMenu_SetWidth(profileDropDown, 240)
 
 function ProfileDropDown_OnClick(self)
@@ -288,7 +288,7 @@ UIDropDownMenu_Initialize(profileDropDown, ProfileDropDown_Initialize)
 
 profileNameBox = CreateFrame("EditBox", nil, managerFrame, "InputBoxTemplate")
 profileNameBox:SetSize(300, 22)
-profileNameBox:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 18, -242)
+profileNameBox:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 18, -265)
 profileNameBox:SetAutoFocus(false)
 
 profileNameLabel = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -296,7 +296,7 @@ profileNameLabel:SetPoint("BOTTOMLEFT", profileNameBox, "TOPLEFT", 0, 3)
 
 createProfileBtn = CreateFrame("Button", nil, managerFrame, "UIPanelButtonTemplate")
 createProfileBtn:SetSize(96, 24)
-createProfileBtn:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 20, -278)
+createProfileBtn:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 20, -301)
 
 saveProfileBtn = CreateFrame("Button", nil, managerFrame, "UIPanelButtonTemplate")
 saveProfileBtn:SetSize(96, 24)
@@ -308,7 +308,7 @@ loadProfileBtn:SetPoint("LEFT", saveProfileBtn, "RIGHT", 8, 0)
 
 renameProfileBtn = CreateFrame("Button", nil, managerFrame, "UIPanelButtonTemplate")
 renameProfileBtn:SetSize(96, 24)
-renameProfileBtn:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 20, -310)
+renameProfileBtn:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 20, -333)
 
 deleteProfileBtn = CreateFrame("Button", nil, managerFrame, "UIPanelButtonTemplate")
 deleteProfileBtn:SetSize(96, 24)

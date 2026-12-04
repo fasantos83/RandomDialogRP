@@ -30,6 +30,12 @@ emoteButton:SetPoint("LEFT", categoryButton, "RIGHT", 8, 0)
 RandomDialogRPWheelEditor.categoryButton = categoryButton
 RandomDialogRPWheelEditor.emoteButton = emoteButton
 
+local sectionDivider = RandomDialogRPWheelEditor:CreateTexture(nil, "ARTWORK")
+sectionDivider:SetColorTexture(0.36, 0.32, 0.17, 0.75)
+sectionDivider:SetHeight(1)
+sectionDivider:SetPoint("TOPLEFT", RandomDialogRPWheelEditor, "TOPLEFT", 136, -176)
+sectionDivider:SetPoint("TOPRIGHT", RandomDialogRPWheelEditor, "TOPRIGHT", -16, -176)
+
 local function MakeList(x)
     local label = RandomDialogRPWheelEditor:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     label:SetPoint("TOPLEFT", RandomDialogRPWheelEditor, "TOPLEFT", x, -185)
