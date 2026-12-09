@@ -1,3 +1,14 @@
+## 4.3.1 - 2026-12-09
+
+### Added
+
+- Added a Group chat option that selects instance, raid, or party chat.
+
+### Changed
+
+- Reorganized phrase, emote, and group logic and improved manager tab structure.
+- Updated the copy script to remember the last successful destination.
+
 ## 4.3.0 - 2026-12-04
 
 ### Added

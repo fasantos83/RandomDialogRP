@@ -189,15 +189,8 @@ end
 
 DropDown_OnClick = nil
 
--- Ordem exata: Aliança, Horda e Skyborne no fim
-raceOrder = {
-    "Human", "Dwarf", "NightElf", "Gnome",
-    "Orc", "Troll", "Tauren", "Undead",
-    "Skyborne"
-}
-
 function DropDown_Initialize(self, level)
-    for _, raceName in ipairs(raceOrder) do
+    for _, raceName in ipairs(RandomDialogRP.Data.raceOrder) do
         local info = UIDropDownMenu_CreateInfo()
         info.text = raceName
         info.value = raceName
@@ -256,13 +249,13 @@ function CreateActionButton(category, posX, posY)
 
     local buttonText = btn:GetFontString()
     buttonTexts[category] = { btn = btn }
-    btn:SetText(GetCategoryLabel(category))
+    btn:SetText(RandomDialogRP.Data.GetCategoryLabel(category))
     RandomDialogRP_UI.StyleButton(btn)
 
     local icon = btn:CreateTexture(nil, "ARTWORK")
     icon:SetSize(18, 18)
     icon:SetPoint("LEFT", btn, "LEFT", 6, 0)
-    icon:SetTexture(GetCategoryIcon(category))
+    icon:SetTexture(RandomDialogRP.Data.GetCategoryIcon(category))
     btn.categoryIcon = icon
 
     if buttonText then
@@ -272,15 +265,15 @@ function CreateActionButton(category, posX, posY)
     end
 
     btn:SetScript("OnClick", function()
-        ExecuteRP(category)
+        RandomDialogRP.ExecuteRP(category)
     end)
 
     btn:SetScript("OnEnter", function(self)
-        local classData, raceData = GetActionPhraseData(category)
+        local classData, raceData = RandomDialogRP.Data.GetActionPhraseData(category)
         local classCount = classData and classData.phrases and #classData.phrases or 0
         local raceCount = raceData and raceData.phrases and #raceData.phrases or 0
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText(GetCategoryLabel(category), 1, 1, 1)
+        GameTooltip:SetText(RandomDialogRP.Data.GetCategoryLabel(category), 1, 1, 1)
         GameTooltip:AddLine(string.format(L("actionPhraseCount"), classCount + raceCount), 1, 1, 1)
         GameTooltip:AddLine(string.format(L("actionPhraseBreakdown"), classCount, raceCount), 0.8, 0.8, 0.8)
         if classCount + raceCount == 0 then
@@ -300,7 +293,7 @@ local function CreateEmoteActionButton(slot)
     btn:SetSize(145, 24)
     RandomDialogRP_UI.StyleButton(btn)
     btn:SetScript("OnClick", function(self)
-        RandomDialogRP_UI.PerformEmote(self.value)
+        RandomDialogRP.Emotes.PerformEmote(self.value)
     end)
     btn:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -317,7 +310,7 @@ function RefreshActionButtons()
     buttonTexts = {}
 
     local showEmotes = RandomDialogRPDB.emoteWheelMode == "emotes"
-    local options = showEmotes and RandomDialogRP_Wheel.GetEntries("emotes") or GetCategories(currentRace)
+    local options = showEmotes and RandomDialogRP_Wheel.GetEntries("emotes") or RandomDialogRP.Data.GetCategories(currentRace)
     if showEmotes and emotePageConfig ~= RandomDialogRPDB.emoteWheel then
         emotePage = 1
         emotePageConfig = RandomDialogRPDB.emoteWheel
@@ -354,8 +347,8 @@ function RefreshActionButtons()
             button = categoryButtons[value] or CreateActionButton(value, posX, -157 - (row * 30))
             categoryButtons[value] = button
             buttonTexts[value] = { btn = button }
-            button:SetText(GetCategoryLabel(value))
-            button.categoryIcon:SetTexture(GetCategoryIcon(value))
+            button:SetText(RandomDialogRP.Data.GetCategoryLabel(value))
+            button.categoryIcon:SetTexture(RandomDialogRP.Data.GetCategoryIcon(value))
         end
         button:ClearAllPoints()
         button:SetPoint("TOP", frame, "TOP", posX, -157 - (row * 30))

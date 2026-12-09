@@ -84,6 +84,7 @@ local originalPrint = print
 print = function(message) table.insert(messages, message) end
 
 dofile("RandomDialogRP\\localization\\Locales.lua")
+dofile("RandomDialogRP\\core\\Group.lua")
 dofile("RandomDialogRP\\core\\VersionCheck.lua")
 local function event(name, ...)
     assert(versionFrame.events[name])

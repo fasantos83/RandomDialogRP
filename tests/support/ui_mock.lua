@@ -1,10 +1,42 @@
 local namedFrames = {}
+local noOpMethods = {}
+for _, name in ipairs({
+    "ClearAllPoints", "ClearFocus", "EnableMouseWheel", "Raise", "RegisterForClicks",
+    "SetAllPoints", "SetAutoFocus", "SetBackdrop", "SetBackdropBorderColor",
+    "SetBackdropColor", "SetBlendMode", "SetClampedToScreen", "SetFocus",
+    "SetFontObject", "SetFrameLevel", "SetFrameStrata", "SetHighlightFontObject",
+    "SetJustifyH", "SetJustifyV", "SetMovable", "SetScale", "SetSpacing",
+    "SetTextColor", "SetToplevel", "SetVertexColor", "SetWidth", "SetWordWrap",
+    "GetChildren", "GetRegions", "GetHighlightTexture", "GetNormalTexture",
+    "GetPushedTexture"
+}) do noOpMethods[name] = true end
 local function newFrame()
-    local frame = { scripts = {} }
+    local frame = { scripts = {}, scriptHandlers = {}, scriptHooks = {} }
+    local function updateScript(event)
+        local handler = frame.scriptHandlers[event]
+        local hooks = frame.scriptHooks[event]
+        if not handler and not hooks then
+            frame.scripts[event] = nil
+            return
+        end
+        frame.scripts[event] = function(...)
+            if handler then handler(...) end
+            for _, hook in ipairs(hooks or {}) do hook(...) end
+        end
+    end
     return setmetatable(frame, {
         __index = function(self, key)
-            if key == "SetScript" or key == "HookScript" then
-                return function(_, event, handler) self.scripts[event] = handler end
+            if key == "SetScript" then
+                return function(_, event, handler)
+                    self.scriptHandlers[event] = handler
+                    updateScript(event)
+                end
+            elseif key == "HookScript" then
+                return function(_, event, handler)
+                    self.scriptHooks[event] = self.scriptHooks[event] or {}
+                    table.insert(self.scriptHooks[event], handler)
+                    updateScript(event)
+                end
             elseif key == "SetText" then
                 return function(_, text) self.text = text end
             elseif key == "GetText" then
@@ -41,6 +73,10 @@ local function newFrame()
                 return function(_, width, height) self.width, self.height = width, height end
             elseif key == "SetPoint" then
                 return function(_, ...) self.point = { ... } end
+            elseif key == "SetParent" then
+                return function(_, parent) self.parent = parent end
+            elseif key == "GetParent" then
+                return function() return self.parent end
             elseif key == "GetPoint" then
                 return function() return unpack(self.point) end
             elseif key == "GetCenter" then
@@ -105,7 +141,9 @@ local function newFrame()
             elseif key == "UnregisterEvent" then
                 return function(_, event) self.events[event] = nil end
             end
-            return function() end
+            if noOpMethods[key] then return function() end end
+            if type(key) ~= "string" or not key:match("^[A-Z]") then return nil end
+            error("Unsupported mock frame method: " .. tostring(key))
         end
     })
 end
@@ -188,7 +226,10 @@ end
 local function loadUI()
     dofile("RandomDialogRP\\localization\\Locales.lua")
     for path in io.lines("RandomDialogRP\\RandomDialogRP.toc") do
-        if path:match("^ui\\.+%.lua$") and path ~= "ui\\WheelEditor.lua" and path ~= "ui\\Minimap.lua" then
+        if path == "core\\Group.lua" or path == "core\\Emotes.lua"
+            or path == "core\\PhraseData.lua" or path == "core\\PhraseActions.lua" then
+            dofile("RandomDialogRP\\" .. path)
+        elseif path:match("^ui\\.+%.lua$") and path ~= "ui\\WheelEditor.lua" and path ~= "ui\\Minimap.lua" then
             if path == "ui\\ProfileManager.lua" then
                 currentRace, currentClass, currentPersonality = "Human", "MAGE", "Default"
                 RandomDialogRPDB.activePersonality = "Default"

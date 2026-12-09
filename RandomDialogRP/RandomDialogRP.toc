@@ -2,7 +2,7 @@
 ## Title: RandomDialogRP
 ## Notes: Modular RP addon for World of Warcraft with auto race detection, dynamic phrase manager, editing, and localization.
 ## Author: fasantos83
-## Version: 4.3.0
+## Version: 4.3.1
 ## SavedVariables: RandomDialogRPDB, RandomDialogRP_CustomDB
 ## X-Wago-ID: mKOaVWNx
 ## X-Curse-Project-ID: 1787117
@@ -10,7 +10,11 @@
 localization\Locales.lua
 core\Database.lua
 core\Profiles.lua
+core\Group.lua
+core\Emotes.lua
 core\VersionCheck.lua
+core\PhraseData.lua
+core\PhraseActions.lua
 ui\UIHelpers.lua
 ui\MainPanel.lua
 ui\EmoteWheel.lua

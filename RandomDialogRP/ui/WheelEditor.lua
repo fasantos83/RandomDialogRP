@@ -133,7 +133,7 @@ local function RefreshList(list, values, included)
             list.rows[index] = row
         end
         row.value = value
-        local label = editorMode == "categories" and GetCategoryLabel(value) or value
+        local label = editorMode == "categories" and RandomDialogRP.Data.GetCategoryLabel(value) or value
         row.text:SetText(included and (index .. ". " .. label) or label)
         if included then
             row.up:SetEnabled(index > 1)

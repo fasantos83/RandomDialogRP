@@ -35,9 +35,7 @@ managerVersionText:SetJustifyH("RIGHT")
 managerVersionText:SetTextColor(0.82, 0.74, 0.48)
 managerVersionText:SetText(string.format(L("versionLabel"), addonVersion))
 
-selectedCategory = "greetings"
-editingIndex = nil
-selectedManagerTab = "phrases"
+RandomDialogRP.Manager = { category = "greetings", tab = "phrases" }
 RefreshManagerUI = nil
 resetDataBtn = nil
 profileDropDown = nil
@@ -50,12 +48,12 @@ selectedPersonalityName = nil
 RefreshPersonalityUI = nil
 
 function EnsureSelectedCategory()
-    local categories = GetCategories(selectedPhraseRace or currentRace)
+    local categories = RandomDialogRP.Data.GetCategories(selectedPhraseRace or currentRace)
     for _, category in ipairs(categories) do
-        if category == selectedCategory then return end
+        if category == RandomDialogRP.Manager.category then return end
     end
-    selectedCategory = categories[1]
-    editingIndex = nil
+    RandomDialogRP.Manager.category = categories[1]
+    RandomDialogRP.Manager.editingIndex = nil
 end
 
 RegisterResponsiveFrame(managerFrame)
@@ -79,10 +77,10 @@ local function GetPersonalityNames()
 end
 
 local function RefreshAfterPersonalityChange()
-    InitCustomDB()
+    RandomDialogRP.Data.InitCustomDB(RandomDialogRP_Wheel.AddNewCategory)
     RandomDialogRP_Profiles.SaveActive()
-    selectedCategory = "greetings"
-    editingIndex = nil
+    RandomDialogRP.Manager.category = "greetings"
+    RandomDialogRP.Manager.editingIndex = nil
     if editBox then editBox:SetText("") end
     EnsureSelectedCategory()
     RefreshActionButtons()
@@ -340,11 +338,11 @@ function GetEnteredProfileName()
 end
 
 function RefreshAfterProfileChange()
-    InitCustomDB()
+    RandomDialogRP.Data.InitCustomDB(RandomDialogRP_Wheel.AddNewCategory)
     RefreshPersonalityUI()
     RefreshChatChannelDropDown()
-    selectedCategory = "greetings"
-    editingIndex = nil
+    RandomDialogRP.Manager.category = "greetings"
+    RandomDialogRP.Manager.editingIndex = nil
     if editBox then editBox:SetText("") end
     EnsureSelectedCategory()
     if frame then

@@ -15,6 +15,7 @@ assert(RandomDialogRPDB.wildcardTerms.shift == "friends")
 assert(RandomDialogRPDB.wildcardTerms.ctrl == "" and RandomDialogRPDB.wildcardTerms.alt == "")
 
 RandomDialogRPDB.emoteWheelMode = "categories"
+RandomDialogRPDB.chatChannel = "GROUP"
 RandomDialogRPDB.wildcardTerms.shift = "allies"
 RandomDialogRP_CustomDB.Default = { greeting = { targetType = "friendly" } }
 RandomDialogRP_Profiles.SaveActive()
@@ -28,6 +29,7 @@ RandomDialogRPDB.profiles.Second = {
 
 assert(RandomDialogRP_Profiles.Activate("Second"))
 assert(RandomDialogRPDB.emoteWheelMode == "categories")
+assert(RandomDialogRPDB.chatChannel == "SAY")
 assert(RandomDialogRPDB.wildcardTerms.default == "pal")
 assert(RandomDialogRPDB.wildcardTerms.shift == "")
 assert(RandomDialogRPDB.wildcardTerms.alt == "pals")
@@ -46,6 +48,7 @@ RandomDialogRP_Profiles.SaveActive()
 
 assert(RandomDialogRP_Profiles.Activate("Default"))
 assert(RandomDialogRPDB.emoteWheelMode == "categories")
+assert(RandomDialogRPDB.chatChannel == "GROUP")
 assert(RandomDialogRPDB.wildcardTerms.default == "friend")
 assert(RandomDialogRPDB.wildcardTerms.shift == "allies")
 assert(RandomDialogRPDB.wildcardTerms.alt == "")

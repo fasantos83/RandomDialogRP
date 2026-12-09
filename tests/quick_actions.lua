@@ -36,7 +36,7 @@ local original = RandomDialogRP_CustomDB.Default.greeting
 RandomDialogRP_CustomDB.Default.renamed = original
 RandomDialogRP_CustomDB.Default.greeting = nil
 RandomDialogRP_CustomDB.Default.categoryOrder = { "renamed", "empty" }
-selectedCategory = "renamed"
+RandomDialogRP.Manager.category = "renamed"
 RefreshManagerUI()
 
 local originalPrint = print
@@ -58,7 +58,7 @@ local function sendWildcard(modifiers, expected)
     modifierState = modifiers or {}
     local original = math.random
     math.random = function(minimum) return minimum or 0.1 end
-    ExecuteRP("renamed")
+    RandomDialogRP.ExecuteRP("renamed")
     math.random = original
     assert(sent[#sent] == expected)
 end
@@ -109,7 +109,7 @@ local sentBeforeMismatch = #sent
 emotesBefore = #performedEmotes
 messages = {}
 print = function(message) table.insert(messages, message) end
-ExecuteRP("renamed")
+RandomDialogRP.ExecuteRP("renamed")
 print = originalPrint
 assert(#sent == sentBeforeMismatch and #performedEmotes == emotesBefore)
 assert(#messages == 1 and string.find(messages[1], L("categoryTargetWhisperMismatch"), 1, true))
@@ -125,7 +125,7 @@ category.targetType = "invalid"
 sentBeforeMismatch = #sent
 messages = {}
 print = function(message) table.insert(messages, message) end
-ExecuteRP("renamed")
+RandomDialogRP.ExecuteRP("renamed")
 print = originalPrint
 assert(#sent == sentBeforeMismatch and #messages == 1)
 assert(string.find(messages[1], L("categoryTargetInvalid"), 1, true))
@@ -133,5 +133,91 @@ category.targetType = nil
 UnitExists = function() return false end
 UnitFullName = nil
 UnitIsPlayer = nil
+
+local options = {}
+local originalAddButton = UIDropDownMenu_AddButton
+UIDropDownMenu_AddButton = function(info) table.insert(options, info) end
+ChatChannelDropDown_Initialize(chatChannelDropDown, 1)
+UIDropDownMenu_AddButton = originalAddButton
+local groupOption
+for _, option in ipairs(options) do
+    if option.value == "GROUP" then groupOption = option end
+end
+assert(groupOption and groupOption.text == L("groupChannel"))
+local savesBefore = mock.saveCount()
+groupOption.func(groupOption)
+assert(RandomDialogRPDB.chatChannel == "GROUP" and mock.saveCount() == savesBefore + 1)
+RandomDialogRPDB.language = "ptBR"
+RefreshChatChannelDropDown()
+assert(chatChannelDropDown.text == "Grupo")
+RandomDialogRPDB.language = "enUS"
+RefreshChatChannelDropDown()
+assert(chatChannelDropDown.text == "Group")
+
+local group = {}
+LE_PARTY_CATEGORY_INSTANCE = 2
+IsInGroup = function(groupCategory)
+    if groupCategory == LE_PARTY_CATEGORY_INSTANCE then return group.instance == true end
+    return group.party == true or group.raid == true or group.instance == true
+end
+IsInRaid = function() return group.raid == true end
+local groupMessages = {}
+local originalSend = SendChatMessage
+SendChatMessage = function(message, channel)
+    table.insert(groupMessages, { message = message, channel = channel })
+end
+math.random = function(minimum) return minimum or 0.1 end
+local function checkGroupChannel(state, expected)
+    group = state
+    local count = #groupMessages
+    RandomDialogRP.ExecuteRP("renamed")
+    assert(#groupMessages == count + 1)
+    local message = groupMessages[#groupMessages]
+    assert(message.message == "Hello, friend!" and message.channel == expected)
+end
+checkGroupChannel({ party = true }, "PARTY")
+checkGroupChannel({ raid = true }, "RAID")
+checkGroupChannel({ party = true, raid = true, instance = true }, "INSTANCE_CHAT")
+category.targetType = "friendly"
+UnitExists = function() return true end
+UnitIsFriend = function() return false end
+emotesBefore = #performedEmotes
+checkGroupChannel({ party = true }, "PARTY")
+assert(#performedEmotes == emotesBefore)
+
+group = {}
+local messagesBefore = #groupMessages
+emotesBefore = #performedEmotes
+messages = {}
+print = function(message) table.insert(messages, message) end
+RandomDialogRP.ExecuteRP("renamed")
+print = originalPrint
+assert(#groupMessages == messagesBefore and #performedEmotes == emotesBefore)
+assert(#messages == 1 and string.find(messages[1], L("groupRequired"), 1, true))
+
+RandomDialogRP_CustomDB.Default.groupRepeat = {
+    classes = { MAGE = { phrases = { "First", "Second" } } },
+    races = {}
+}
+UnitExists = function() return false end
+local draws = 0
+math.random = function(minimum)
+    if not minimum then return 0.1 end
+    draws = draws + 1
+    return draws < 3 and 1 or 2
+end
+group = { party = true }
+RandomDialogRP.ExecuteRP("groupRepeat")
+assert(groupMessages[#groupMessages].message == "First")
+group = {}
+print = function() end
+RandomDialogRP.ExecuteRP("groupRepeat")
+print = originalPrint
+assert(draws == 1)
+group = { party = true }
+RandomDialogRP.ExecuteRP("groupRepeat")
+assert(groupMessages[#groupMessages].message == "Second")
+math.random = originalRandom
+SendChatMessage = originalSend
 
 print("quick action and target tests passed")

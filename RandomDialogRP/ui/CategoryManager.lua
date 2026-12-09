@@ -12,23 +12,23 @@ categoryNameFieldLabel:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 20, -119)
 local categoryDraft
 
 function CatDropDown_OnClick(self)
-    selectedCategory = self.value
+    RandomDialogRP.Manager.category = self.value
     categoryDraft = nil
-    UIDropDownMenu_SetSelectedValue(catDropDown, selectedCategory)
-    UIDropDownMenu_SetText(catDropDown, GetCategoryLabel(selectedCategory, selectedPhraseRace))
+    UIDropDownMenu_SetSelectedValue(catDropDown, RandomDialogRP.Manager.category)
+    UIDropDownMenu_SetText(catDropDown, RandomDialogRP.Data.GetCategoryLabel(RandomDialogRP.Manager.category, selectedPhraseRace))
     RefreshPhraseClassDropDown()
-    editingIndex = nil
+    RandomDialogRP.Manager.editingIndex = nil
     editBox:SetText("")
     RefreshManagerUI()
 end
 
 function CatDropDown_Initialize(self, level)
-    for _, cat in ipairs(GetCategories(selectedPhraseRace)) do
+    for _, cat in ipairs(RandomDialogRP.Data.GetCategories(selectedPhraseRace)) do
         local info = UIDropDownMenu_CreateInfo()
-        info.text = GetCategoryLabel(cat, selectedPhraseRace)
+        info.text = RandomDialogRP.Data.GetCategoryLabel(cat, selectedPhraseRace)
         info.value = cat
         info.func = CatDropDown_OnClick
-        info.checked = selectedCategory == cat and not (selectedManagerTab == "categories" and categoryDraft and categoryDraft.isNew)
+        info.checked = RandomDialogRP.Manager.category == cat and not (RandomDialogRP.Manager.tab == "categories" and categoryDraft and categoryDraft.isNew)
         UIDropDownMenu_AddButton(info, level)
     end
 end
@@ -88,18 +88,18 @@ local categoryTargetLabels = {
 local function LoadCategoryDraft(isNew)
     categoryDraft = {
         isNew = isNew,
-        category = selectedCategory,
+        category = RandomDialogRP.Manager.category,
         personality = currentPersonality,
         store = RandomDialogRP_CustomDB,
-        targetType = isNew and "all" or GetCategoryTargetType(selectedCategory),
-        icon = isNew and "Interface\\Icons\\INV_Misc_QuestionMark" or GetCategoryIcon(selectedCategory)
+        targetType = isNew and "all" or RandomDialogRP.Data.GetCategoryTargetType(RandomDialogRP.Manager.category),
+        icon = isNew and "Interface\\Icons\\INV_Misc_QuestionMark" or RandomDialogRP.Data.GetCategoryIcon(RandomDialogRP.Manager.category)
     }
-    categoryNameBox:SetText(isNew and "" or GetCategoryLabel(selectedCategory))
+    categoryNameBox:SetText(isNew and "" or RandomDialogRP.Data.GetCategoryLabel(RandomDialogRP.Manager.category))
     categoryIcon:SetTexture(categoryDraft.icon)
 end
 
 local function EnsureCategoryDraft()
-    if not categoryDraft or categoryDraft.category ~= selectedCategory
+    if not categoryDraft or categoryDraft.category ~= RandomDialogRP.Manager.category
         or categoryDraft.personality ~= currentPersonality or categoryDraft.store ~= RandomDialogRP_CustomDB then
         LoadCategoryDraft(false)
     end
@@ -121,7 +121,7 @@ function CategoryTargetDropDown_OnClick(self)
 end
 
 local function InitializeCategoryTargetDropDown()
-    local targetType = categoryDraft and categoryDraft.targetType or GetCategoryTargetType(selectedCategory)
+    local targetType = categoryDraft and categoryDraft.targetType or RandomDialogRP.Data.GetCategoryTargetType(RandomDialogRP.Manager.category)
     for _, value in ipairs({ "all", "friendly", "enemy" }) do
         local info = UIDropDownMenu_CreateInfo()
         info.text = L(categoryTargetLabels[value])
@@ -220,9 +220,9 @@ local function CategoryNameExists(name, ignoredCategory)
         or normalizedName == "categoryorder" then
         return true
     end
-    for _, category in ipairs(GetCategories(selectedPhraseRace)) do
+    for _, category in ipairs(RandomDialogRP.Data.GetCategories(selectedPhraseRace)) do
         if category ~= ignoredCategory and (string.lower(category) == normalizedName
-            or string.lower(GetCategoryLabel(category, selectedPhraseRace)) == normalizedName) then
+            or string.lower(RandomDialogRP.Data.GetCategoryLabel(category, selectedPhraseRace)) == normalizedName) then
             return true
         end
     end
@@ -238,7 +238,7 @@ end)
 saveCategoryBtn:SetScript("OnClick", function()
     EnsureCategoryDraft()
     local name = GetEnteredCategoryName()
-    if name == "" or CategoryNameExists(name, not categoryDraft.isNew and selectedCategory or nil) then
+    if name == "" or CategoryNameExists(name, not categoryDraft.isNew and RandomDialogRP.Manager.category or nil) then
         print("|cFFFF0000[RandomDialogRP]|r " .. L("categoryExists"))
         return
     end
@@ -252,26 +252,26 @@ saveCategoryBtn:SetScript("OnClick", function()
         personalityData[name] = { races = {}, classes = {} }
         table.insert(personalityData.categoryOrder, name)
         RandomDialogRP_Wheel.AddNewCategory(name)
-        selectedCategory = name
+        RandomDialogRP.Manager.category = name
     else
-        if name == GetCategoryLabel(selectedCategory)
-            and categoryDraft.icon == GetCategoryIcon(selectedCategory)
-            and categoryDraft.targetType == GetCategoryTargetType(selectedCategory) then
+        if name == RandomDialogRP.Data.GetCategoryLabel(RandomDialogRP.Manager.category)
+            and categoryDraft.icon == RandomDialogRP.Data.GetCategoryIcon(RandomDialogRP.Manager.category)
+            and categoryDraft.targetType == RandomDialogRP.Data.GetCategoryTargetType(RandomDialogRP.Manager.category) then
             return
         end
-        GetPhraseCategoryData(currentPersonality, selectedCategory, nil, nil, true)
-        if not IsBuiltinCategory(selectedCategory) and name ~= selectedCategory then
-            local oldCategory = selectedCategory
+        RandomDialogRP.Data.GetPhraseCategoryData(currentPersonality, RandomDialogRP.Manager.category, nil, nil, true)
+        if not RandomDialogRP.Data.IsBuiltinCategory(RandomDialogRP.Manager.category) and name ~= RandomDialogRP.Manager.category then
+            local oldCategory = RandomDialogRP.Manager.category
             personalityData[name] = personalityData[oldCategory]
             personalityData[oldCategory] = nil
             for index, category in ipairs(personalityData.categoryOrder) do
                 if category == oldCategory then personalityData.categoryOrder[index] = name; break end
             end
             RandomDialogRP_Wheel.RenameCategory(oldCategory, name)
-            selectedCategory = name
+            RandomDialogRP.Manager.category = name
         end
     end
-    local category = personalityData[selectedCategory]
+    local category = personalityData[RandomDialogRP.Manager.category]
     category.label = name
     category.icon = categoryDraft.icon
     category.targetType = categoryDraft.targetType
@@ -290,13 +290,13 @@ cancelCategoryBtn:SetScript("OnClick", function()
 end)
 
 deleteCategoryBtn:SetScript("OnClick", function()
-    if IsBuiltinCategory(selectedCategory) then
+    if RandomDialogRP.Data.IsBuiltinCategory(RandomDialogRP.Manager.category) then
         print("|cFFFF0000[RandomDialogRP]|r " .. L("cannotDeleteCategory"))
         return
     end
     StaticPopup_Show("RANDOMDIALOGRP_DELETE_CATEGORY_CONFIRM", nil, nil, {
         race = selectedPhraseRace,
-        category = selectedCategory
+        category = RandomDialogRP.Manager.category
     })
 end)
 
@@ -313,7 +313,7 @@ StaticPopupDialogs["RANDOMDIALOGRP_DELETE_CATEGORY_CONFIRM"] = {
     end,
     OnAccept = function(_, data)
         local personalityData = RandomDialogRP_CustomDB[currentPersonality]
-        if not personalityData or not personalityData[data.category] or IsBuiltinCategory(data.category) then
+        if not personalityData or not personalityData[data.category] or RandomDialogRP.Data.IsBuiltinCategory(data.category) then
             return
         end
 
@@ -326,8 +326,8 @@ StaticPopupDialogs["RANDOMDIALOGRP_DELETE_CATEGORY_CONFIRM"] = {
             end
         end
 
-        selectedCategory = GetCategories()[1]
-        editingIndex = nil
+        RandomDialogRP.Manager.category = RandomDialogRP.Data.GetCategories()[1]
+        RandomDialogRP.Manager.editingIndex = nil
         editBox:SetText("")
         if selectedPhraseRace == currentRace then RefreshActionButtons() end
         RefreshManagerUI()

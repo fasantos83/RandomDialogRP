@@ -91,13 +91,8 @@ local function Request(distribution)
 end
 
 local function RequestGroups()
-    local distribution
-    if LE_PARTY_CATEGORY_INSTANCE and IsInGroup(LE_PARTY_CATEGORY_INSTANCE) then
-        distribution = "INSTANCE_CHAT"
-    else
-        distribution = IsInRaid() and "RAID" or "PARTY"
-    end
-    Request(distribution)
+    local distribution = RandomDialogRP.GetGroupChannel()
+    if distribution then Request(distribution) end
     Request("GUILD")
 end
 

@@ -9,7 +9,7 @@ function InitializeAddon()
     initialized = true
 
     RandomDialogRP_Profiles.ActivateCurrent()
-    InitCustomDB()
+    RandomDialogRP.Data.InitCustomDB(RandomDialogRP_Wheel.AddNewCategory)
 
     local _, playerRaceEnglish = UnitRace("player")
     if playerRaceEnglish then

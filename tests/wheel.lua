@@ -7,7 +7,7 @@ local original = RandomDialogRP_CustomDB.Default.greeting
 RandomDialogRP_CustomDB.Default.renamed = original
 RandomDialogRP_CustomDB.Default.greeting = nil
 RandomDialogRP_CustomDB.Default.categoryOrder = { "renamed", "empty" }
-selectedCategory = "renamed"
+RandomDialogRP.Manager.category = "renamed"
 RefreshManagerUI()
 
 RandomDialogRP_CustomDB.Default.renamed.classes.MAGE.phrases = { "Hello, %s!" }
@@ -134,20 +134,20 @@ assert(firstMainEmote:GetText() == "CHEER")
 assert(firstWheelOption:GetText() == "AGREE")
 local mainPageLabel
 for _, region in ipairs(frame.regions or {}) do
-    if region:GetText() == string.format(L("emoteWheelPage"), 2, math.ceil(#emoteOptions / 10)) then
+    if region:GetText() == string.format(L("emoteWheelPage"), 2, math.ceil(#RandomDialogRP.Emotes.options / 10)) then
         mainPageLabel = region
     end
 end
 assert(mainPageLabel)
 RandomDialogRPDB.language = "ptBR"
 RefreshMainPanelLabels()
-assert(mainPageLabel:GetText() == string.format(L("emoteWheelPage"), 2, math.ceil(#emoteOptions / 10)))
+assert(mainPageLabel:GetText() == string.format(L("emoteWheelPage"), 2, math.ceil(#RandomDialogRP.Emotes.options / 10)))
 RandomDialogRPDB.language = "enUS"
 RefreshMainPanelLabels()
 previousMainPage.scripts.OnClick()
 assert(firstMainEmote:GetText() == "AGREE")
 previousMainPage.scripts.OnClick()
-assert(firstMainEmote:GetText() == emoteOptions[(math.ceil(#emoteOptions / 10) - 1) * 10 + 1])
+assert(firstMainEmote:GetText() == RandomDialogRP.Emotes.options[(math.ceil(#RandomDialogRP.Emotes.options / 10) - 1) * 10 + 1])
 local savedMainEmotes = RandomDialogRPDB.emoteWheel.emotes
 RandomDialogRPDB.emoteWheel.emotes = { "WAVE" }
 RefreshActionButtons()
@@ -196,7 +196,7 @@ RandomDialogRP_ToggleEmoteWheel()
 dofile("RandomDialogRP\\ui\\WheelEditor.lua")
 wheelTab.scripts.OnClick()
 local editor = RandomDialogRPWheelEditor
-assert(selectedManagerTab == "wheel" and editor:IsShown())
+assert(RandomDialogRP.Manager.tab == "wheel" and editor:IsShown())
 assert(findDivider(editor, -176))
 assert(not categorySectionLabel:IsShown())
 local included = editor.lists.included
@@ -239,7 +239,7 @@ currentPersonality = "Other"
 assert(RandomDialogRP_Wheel.GetEntries("emotes")[1] == "AMAZE")
 currentPersonality = "Default"
 available.rows[1].add.scripts.OnClick()
-assert(RandomDialogRP_Wheel.GetEntries("emotes")[#emoteOptions] == "AGREE")
+assert(RandomDialogRP_Wheel.GetEntries("emotes")[#RandomDialogRP.Emotes.options] == "AGREE")
 editor.categoryButton.scripts.OnClick()
 included.rows[1].remove.scripts.OnClick()
 included.rows[1].remove.scripts.OnClick()
@@ -296,22 +296,22 @@ local raceData = RandomDialogRP_CustomDB.Default.renamed.races.Human
 local savedPhrases, savedEmote = raceData.phrases, raceData.emote
 raceData.phrases, raceData.emote = { "Legacy" }, "YES"
 currentClass = "NONE"
-ExecuteRP("renamed")
+RandomDialogRP.ExecuteRP("renamed")
 assert(performedEmotes[#performedEmotes] == "NOD")
 raceData.phrases[1] = { text = "Legacy", emote = "SORRY" }
-ExecuteRP("renamed")
+RandomDialogRP.ExecuteRP("renamed")
 assert(performedEmotes[#performedEmotes] == "APOLOGIZE")
 raceData.phrases[1].emote = "LOL"
-ExecuteRP("renamed")
+RandomDialogRP.ExecuteRP("renamed")
 assert(performedEmotes[#performedEmotes] == "LAUGH")
 raceData.phrases[1].emote = false
 local beforeChest = #performedEmotes
-ExecuteRP("renamed")
+RandomDialogRP.ExecuteRP("renamed")
 assert(#performedEmotes == beforeChest)
 raceData.phrases[1].emote = "CHEST"
 messages = {}
 print = function(message) table.insert(messages, message) end
-ExecuteRP("renamed")
+RandomDialogRP.ExecuteRP("renamed")
 print = originalPrint
 assert(#performedEmotes == beforeChest and #messages == 1)
 assert(string.find(messages[1], "CHEST", 1, true))
@@ -324,8 +324,8 @@ C_ChatInfo = { PerformEmote = function(emote)
 end }
 messages = {}
 print = function(message) table.insert(messages, message) end
-RandomDialogRP_UI.PerformEmote("YES")
-RandomDialogRP_UI.PerformEmote("LAUGH")
+RandomDialogRP.Emotes.PerformEmote("YES")
+RandomDialogRP.Emotes.PerformEmote("LAUGH")
 print = originalPrint
 assert(table.concat(apiEmotes, ",") == "NOD,LAUGH")
 assert(#messages == 1 and string.find(messages[1], "NOD", 1, true))
@@ -337,8 +337,8 @@ RandomDialogRPDB.emoteWheel.emotes = { "CHEST", "HUG", "UNKNOWN", "YES" }
 assert(table.concat(RandomDialogRP_Wheel.GetEntries("emotes"), ",") == "HUG,NOD")
 messages = {}
 print = function(message) table.insert(messages, message) end
-RandomDialogRP_UI.PerformEmote("YES")
-RandomDialogRP_UI.PerformEmote("UNKNOWN")
+RandomDialogRP.Emotes.PerformEmote("YES")
+RandomDialogRP.Emotes.PerformEmote("UNKNOWN")
 print = originalPrint
 assert(performedEmotes[#performedEmotes] == "NOD")
 assert(#messages == 1 and string.find(messages[1], "UNKNOWN", 1, true))

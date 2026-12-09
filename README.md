@@ -8,7 +8,7 @@ custom dialogue with a chosen emote.
 - Detects your character's race and includes themed phrases for supported races.
 - Lets you optionally choose a class for class-specific phrases, while keeping
   race-wide phrases as a fallback.
-- Lets you send phrases through Say, Yell, or Whisper.
+- Lets you send phrases through Say, Yell, Whisper, or Group chat.
 - Replaces `%s` in a phrase with your target's first name, or `friend` if you
   have no target. Configure the default no-target term and optional
   Shift/Ctrl/Alt alternatives in the **Wildcards** tab.
@@ -52,7 +52,8 @@ instances or if the game refuses the join.
 
 1. Select a race and optionally a class from the main panel. Choose **None** to
    use race-wide phrases only.
-2. Choose Say, Yell, or Whisper as the chat channel.
+2. Choose Say, Yell, Whisper, or Group as the chat channel. Group automatically
+   uses instance, raid, or party chat and requires you to be in a group.
 3. Click a category button to send a random phrase from that category.
 
 Dialogue is only sent when you click a quick action; the addon does not respond
@@ -70,7 +71,7 @@ from the class-specific phrases 80% of the time and from the race-wide phrases
 20% of the time. The phrase manager has its own race and class selectors, so
 you can edit another combination without changing the main panel selection.
 
-For Say and Yell, `%s` is replaced with your target's name or, without a
+For Say, Yell, and Group, `%s` is replaced with your target's name or, without a
 target, the default no-target term from the **Wildcards** tab. Holding Shift,
 Ctrl, or Alt while clicking an action uses that modifier's configured
 alternative when one is set; blank alternatives use the default. If multiple
@@ -123,7 +124,7 @@ category, phrase, wheel, wildcard, and general settings.
 In **Categories**, set the target type to **All**, **Friendly**, or **Enemy**.
 New and existing categories default to All unless another target is saved.
 Friendly and Enemy use the game's relationship to a player or NPC target;
-neutral targets match neither. With a mismatched target, Say and Yell use the
+neutral targets match neither. With a mismatched target, Say, Yell, and Group use the
 configured no-target wildcard and skip the emote, while Whisper is blocked.
 With no target, normal no-target behavior applies. These settings belong to
 each personality and profile.
@@ -159,20 +160,30 @@ your installation.
 
 ## Development
 
+The TOC defines module load order. Phrase data, actions, group routing, and
+emote support live in `core`; manager and panel controls live in `ui`.
+
 To copy the addon into a local WoW installation, run:
 
 ```powershell
 .\tools\copy-to-wow.ps1 -Destination 'C:\Games\World of Warcraft\_forever_\Interface\AddOns\RandomDialogRP'
 ```
 
-Replace the destination with your addon folder. Add `-WhatIf` to preview the
-copy. The script does not remove old files from the destination.
+Replace the destination with your addon folder. After a successful copy, the
+script remembers the destination in `%LOCALAPPDATA%\RandomDialogRP` and reuses
+it when run without `-Destination`. Supply a new destination to replace it;
+if none has been saved, the script prompts for one. Add `-WhatIf` to preview
+the copy without changing the saved destination. The script does not remove
+old files from the destination.
 
 The Lua tests can be run from the repository root with Lua 5.1, one file per
 process: `tests\quick_actions.lua`, `tests\manager_ui.lua`, `tests\wheel.lua`,
-`tests\profile_settings.lua`, and `tests\version_check.lua`. Alternatively,
+`tests\profile_settings.lua`, `tests\version_check.lua`,
+`tests\data_migration.lua`, and `tests\startup.lua`. Alternatively,
 with Python and the `lupa` package installed:
 
 ```powershell
-python -c "from lupa.lua51 import LuaRuntime; files=['tests\\quick_actions.lua','tests\\manager_ui.lua','tests\\wheel.lua','tests\\profile_settings.lua','tests\\version_check.lua']; [(print('Running '+f, flush=True), LuaRuntime().execute('dofile([['+f+']])')) for f in files]"
+python -c "from lupa.lua51 import LuaRuntime; files=['tests\\quick_actions.lua','tests\\manager_ui.lua','tests\\wheel.lua','tests\\profile_settings.lua','tests\\version_check.lua','tests\\data_migration.lua','tests\\startup.lua']; [(print('Running '+f, flush=True), LuaRuntime().execute('dofile([['+f+']])')) for f in files]"
 ```
+
+Run the copy-script tests with `.\tests\copy_to_wow.ps1` in PowerShell.

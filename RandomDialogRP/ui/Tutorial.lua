@@ -106,7 +106,7 @@ end)
 tutorialBtn:HookScript("OnLeave", function()
     GameTooltip:Hide()
 end)
-tutorialBtn:SetShown(selectedManagerTab == "settings")
+tutorialBtn:SetShown(RandomDialogRP.Manager.tab == "settings")
 
 frame:HookScript("OnShow", MaybeShowTutorial)
 managerFrame:HookScript("OnShow", MaybeShowTutorial)

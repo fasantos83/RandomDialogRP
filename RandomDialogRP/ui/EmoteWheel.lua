@@ -15,8 +15,8 @@ local function GetWheelConfig()
 end
 
 local function GetSource(mode)
-    if mode == "categories" then return GetCategories() end
-    if mode == "emotes" then return emoteOptions end
+    if mode == "categories" then return RandomDialogRP.Data.GetCategories() end
+    if mode == "emotes" then return RandomDialogRP.Emotes.options end
     error("Unknown wheel mode: " .. tostring(mode))
 end
 
@@ -45,9 +45,9 @@ function RandomDialogRP_Wheel.GetEntries(mode)
     local allowed, seen, result = {}, {}, {}
     for _, value in ipairs(source) do allowed[value] = true end
     for _, value in ipairs(saved or source) do
-        if mode == "emotes" then value = RandomDialogRP_UI.ResolveEmote(value) end
+        if mode == "emotes" then value = RandomDialogRP.Emotes.ResolveEmote(value) end
         local supported = allowed[value] or (mode == "emotes" and MAXEMOTEINDEX
-            and RandomDialogRP_UI.IsSupportedEmote(value))
+            and RandomDialogRP.Emotes.IsSupportedEmote(value))
         if supported and not seen[value] then
             table.insert(result, value)
             seen[value] = true
@@ -285,7 +285,7 @@ local function GetWheelOptions(mode)
         end
     else
         for _, category in ipairs(RandomDialogRP_Wheel.GetEntries("categories")) do
-            table.insert(options, { value = category, label = GetCategoryLabel(category) })
+            table.insert(options, { value = category, label = RandomDialogRP.Data.GetCategoryLabel(category) })
         end
     end
     return options
@@ -320,7 +320,7 @@ local function RefreshWheel()
         if option then
             button:SetText(option.label)
             if mode == "categories" then
-                button.icon:SetTexture(GetCategoryIcon(option.value))
+                button.icon:SetTexture(RandomDialogRP.Data.GetCategoryIcon(option.value))
                 button.icon:Show()
                 button.label:ClearAllPoints()
                 button.label:SetPoint("LEFT", button.icon, "RIGHT", 3, 0)
@@ -393,9 +393,9 @@ for slot = 1, OPTION_COUNT do
             RandomDialogRP_Profiles.SaveActive()
         end
         if mode == "emotes" then
-            RandomDialogRP_UI.PerformEmote(option.value)
+            RandomDialogRP.Emotes.PerformEmote(option.value)
         else
-            ExecuteRP(option.value)
+            RandomDialogRP.ExecuteRP(option.value)
         end
         wheelFrame:Hide()
     end)

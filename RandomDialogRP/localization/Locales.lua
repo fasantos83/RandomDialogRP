@@ -68,11 +68,13 @@ RandomDialogRP_Locales = {
         sayChannel = "Say",
         yellChannel = "Yell",
         whisperChannel = "Whisper",
+        groupChannel = "Group",
+        groupRequired = "Join a group before using Group chat.",
         whisperTargetRequired = "Select a target before using Whisper.",
         whisperPlayerRequired = "Your target must be a player before using Whisper.",
         categoryLabel = "Category:",
         categoryTargetLabel = "Target:",
-        categoryTargetTooltip = "All accepts any target. Friendly and Enemy require a matching relationship; neutral targets match neither. On a mismatch, Say and Yell use the no-target wildcard without an emote, and Whisper is blocked. Save or update the category to apply changes.",
+        categoryTargetTooltip = "All accepts any target. Friendly and Enemy require a matching relationship; neutral targets match neither. On a mismatch, Say, Yell, and Group use the no-target wildcard without an emote, and Whisper is blocked. Save or update the category to apply changes.",
         categoryTargetAll = "All",
         categoryTargetFriendly = "Friendly",
         categoryTargetEnemy = "Enemy",
@@ -141,7 +143,7 @@ RandomDialogRP_Locales = {
             .. "- Choose a personality, race, class, and chat channel on the main panel.\n"
             .. "- Click a category to send a random phrase; nothing is sent automatically. Hover over a button to see its phrase count.\n"
             .. "- Use the view button beside the settings button to switch between categories and standalone emotes. The panel and wheel share the view and configured emotes; use the arrows to change the panel's emote page independently. The panel shows all categories, even those omitted from the wheel.\n"
-            .. "- Whisper requires a player target. A phrase's selected emote is performed when it is sent.\n\n"
+            .. "- Whisper requires a player target. Group sends to instance, raid, or party chat and requires a group. A phrase's selected emote is performed when it is sent.\n\n"
             .. "|cffffd100Race and class combinations|r\n"
             .. "- Example: Default > Greetings > Human > None uses Human race phrases.\n"
             .. "- Default > Greetings > Human > Mage can use Mage class phrases or Human race phrases. When both exist, class phrases are chosen 80% of the time and race phrases 20%.\n"
@@ -160,7 +162,7 @@ RandomDialogRP_Locales = {
             .. "- Category choices belong to the active personality; new categories are added automatically. Emote choices are shared within the profile. Settings > Open wheel in changes the view of both the wheel and main panel.\n\n"
             .. "|cffffd100Categories|r\n"
             .. "- In Categories, select a category to edit it or click Add for a new one. Set its name, icon, and target, then click Save or Update; Cancel discards the draft. Changing category, personality, or profile also discards it. Built-in categories cannot be deleted; deleting a custom category also deletes its phrases.\n"
-            .. "- Targets default to All; Friendly and Enemy check the game's relationship to a player or NPC. Neutral targets match neither. A mismatch uses your no-target wildcard for Say or Yell, suppresses the emote, and blocks Whisper. With no target, normal no-target behavior applies.\n\n"
+            .. "- Targets default to All; Friendly and Enemy check the game's relationship to a player or NPC. Neutral targets match neither. A mismatch uses your no-target wildcard for Say, Yell, or Group, suppresses the emote, and blocks Whisper. With no target, normal no-target behavior applies.\n\n"
             .. "|cffffd100Settings and profiles|r\n"
             .. "- Manage personalities, language, and profiles in Settings. Each profile has its own personalities and phrase collections. The manager's tabs and dividers group related controls.\n"
             .. "- Use the Tutorial button to open this guide again.\n\n"
@@ -258,11 +260,13 @@ RandomDialogRP_Locales = {
         sayChannel = "Dizer",
         yellChannel = "Gritar",
         whisperChannel = "Sussurrar",
+        groupChannel = "Grupo",
+        groupRequired = "Entre em um grupo antes de usar o chat de Grupo.",
         whisperTargetRequired = "Selecione um alvo antes de usar Sussurrar.",
         whisperPlayerRequired = "Seu alvo precisa ser um jogador para usar Sussurrar.",
         categoryLabel = "Categoria:",
         categoryTargetLabel = "Alvo:",
-        categoryTargetTooltip = "Todos aceita qualquer alvo. Amigável e Inimigo exigem uma relação correspondente; alvos neutros não correspondem a nenhum dos dois. Se o alvo não corresponder, Dizer e Gritar usam o termo sem alvo sem executar o emote, e Sussurrar é bloqueado. Salve ou atualize a categoria para aplicar as alterações.",
+        categoryTargetTooltip = "Todos aceita qualquer alvo. Amigável e Inimigo exigem uma relação correspondente; alvos neutros não correspondem a nenhum dos dois. Se o alvo não corresponder, Dizer, Gritar e Grupo usam o termo sem alvo sem executar o emote, e Sussurrar é bloqueado. Salve ou atualize a categoria para aplicar as alterações.",
         categoryTargetAll = "Todos",
         categoryTargetFriendly = "Amigável",
         categoryTargetEnemy = "Inimigo",
@@ -331,7 +335,7 @@ RandomDialogRP_Locales = {
             .. "- Escolha personalidade, raça, classe e canal de bate-papo no painel principal.\n"
             .. "- Clique em uma categoria para enviar uma frase aleatória; nada é enviado automaticamente. Passe o mouse sobre o botão para ver a quantidade de frases.\n"
             .. "- Use o botão de visualização ao lado das configurações para alternar entre categorias e emotes individuais. O painel e a roda compartilham a visualização e os emotes configurados; use as setas para mudar a página de emotes do painel independentemente. O painel mostra todas as categorias, mesmo as omitidas da roda.\n"
-            .. "- Sussurrar requer um jogador como alvo. O emote escolhido para a frase é executado ao enviá-la.\n\n"
+            .. "- Sussurrar requer um jogador como alvo. Grupo envia ao chat de instância, raide ou grupo e requer um grupo. O emote escolhido para a frase é executado ao enviá-la.\n\n"
             .. "|cffffd100Combinações de raça e classe|r\n"
             .. "- Exemplo: Default > Saudações > Human > Nenhuma usa frases da raça Human.\n"
             .. "- Default > Saudações > Human > Mago pode usar frases de Mago ou de Human. Se houver ambas, a chance é de 80% para classe e 20% para raça.\n"
@@ -350,7 +354,7 @@ RandomDialogRP_Locales = {
             .. "- As categorias são específicas da personalidade ativa; novas categorias são adicionadas automaticamente. Os emotes são compartilhados no perfil. Configurações > Abrir roda em altera a visualização da roda e do painel principal.\n\n"
             .. "|cffffd100Categorias|r\n"
             .. "- Em Categorias, selecione uma categoria para editá-la ou clique em Adicionar para criar uma nova. Defina nome, ícone e alvo e clique em Salvar ou Atualizar; Cancelar descarta as alterações. Mudar de categoria, personalidade ou perfil também as descarta. Categorias padrão não podem ser excluídas; excluir uma categoria personalizada também exclui suas frases.\n"
-            .. "- O alvo padrão é Todos; Amigável e Inimigo verificam a relação do jogo com um jogador ou NPC. Alvos neutros não correspondem a nenhum dos dois. Um alvo incompatível usa o termo sem alvo para Dizer ou Gritar, impede o emote e bloqueia o sussurro. Sem alvo, aplica-se o comportamento normal.\n\n"
+            .. "- O alvo padrão é Todos; Amigável e Inimigo verificam a relação do jogo com um jogador ou NPC. Alvos neutros não correspondem a nenhum dos dois. Um alvo incompatível usa o termo sem alvo para Dizer, Gritar ou Grupo, impede o emote e bloqueia o sussurro. Sem alvo, aplica-se o comportamento normal.\n\n"
             .. "|cffffd100Configurações e perfis|r\n"
             .. "- Gerencie personalidades, idioma e perfis em Configurações. Cada perfil tem suas próprias personalidades e coleções de frases. As abas e divisórias do gerenciador agrupam controles relacionados.\n"
             .. "- Use o botão Tutorial para abrir este guia novamente.\n\n"
