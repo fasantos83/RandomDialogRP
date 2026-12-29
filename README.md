@@ -53,7 +53,8 @@ instances or if the game refuses the join.
 1. Select a race and optionally a class from the main panel. Choose **None** to
    use race-wide phrases only.
 2. Choose Say, Yell, Whisper, or Group as the chat channel. Group automatically
-   uses instance, raid, or party chat and requires you to be in a group.
+   uses instance, raid, or party chat, falling back to Say when you are solo.
+   Whisper falls back to Say when you have no target selected.
 3. Click a category button to send a random phrase from that category.
 
 Dialogue is only sent when you click a quick action; the addon does not respond
@@ -77,8 +78,8 @@ Ctrl, or Alt while clicking an action uses that modifier's configured
 alternative when one is set; blank alternatives use the default. If multiple
 modifiers are held, Shift takes priority over Ctrl, then Alt. Wildcard terms
 are saved per profile. A blank default still falls back to `friend`. Whisper
-still requires a player target. The phrase's assigned emote is performed
-automatically.
+requires a player when a target is selected. The phrase's assigned emote is
+performed automatically.
 
 ## Emote Wheel
 
@@ -132,7 +133,12 @@ each personality and profile.
 ## Profiles and Settings
 
 In the **Settings** tab, choose English or Brazilian Portuguese and manage
-profiles. Profiles can be created, saved, loaded, renamed, and deleted.
+profiles. On first login after this feature is installed, each character gets
+a new profile named `Character-Realm`, with its race and supported class
+detected automatically. Existing profiles are preserved; if the name is
+already in use, a numbered suffix is added. Each character remembers its
+selected profile, and profiles can still be shared by loading them manually.
+Profiles can be created, saved, loaded, renamed, and deleted.
 Deleting a profile requires confirmation; the Default profile cannot be deleted.
 Each profile also has its own personalities, which are separate phrase
 collections. Select a personality to switch collections, or enter a name and

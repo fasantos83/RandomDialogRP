@@ -4,6 +4,8 @@ RandomDialogRPDB = RandomDialogRPDB or {}
 RandomDialogRP_CustomDB = RandomDialogRP_CustomDB or {}
 RandomDialogRP_Profiles = RandomDialogRP_Profiles or {}
 
+local currentCharacterKey
+
 local function GetProfileKey()
     local characterName = UnitName("player") or "UnknownCharacter"
     local realmName = GetRealmName() or "UnknownRealm"
@@ -105,6 +107,9 @@ function RandomDialogRP_Profiles.Activate(profileName)
     profile.name = profile.name or profileName
 
     RandomDialogRPDB.activeProfile = profileName
+    if currentCharacterKey and RandomDialogRPDB.characterProfiles then
+        RandomDialogRPDB.characterProfiles[currentCharacterKey] = profileName
+    end
     RandomDialogRPDB.panel = profile.settings.panel
     RandomDialogRPDB.minimap = profile.settings.minimap
     RandomDialogRPDB.language = profile.settings.language
@@ -126,6 +131,44 @@ function RandomDialogRP_Profiles.ActivateCurrent()
     local profileName = RandomDialogRPDB.activeProfile or "Default"
     if not RandomDialogRPDB.profiles[profileName] then profileName = "Default" end
     return RandomDialogRP_Profiles.Activate(profileName)
+end
+
+function RandomDialogRP_Profiles.ActivateCharacter()
+    local name = UnitName("player")
+    local realm = GetRealmName()
+    if (not realm or realm == "") and UnitFullName then
+        local _, fullRealm = UnitFullName("player")
+        realm = fullRealm
+    end
+    if not name or name == "" or not realm or realm == "" then return false end
+
+    currentCharacterKey = name .. "-" .. realm
+    RandomDialogRP_Profiles.EnsureStore()
+    RandomDialogRPDB.characterProfiles = RandomDialogRPDB.characterProfiles or {}
+    local profileName = RandomDialogRPDB.characterProfiles[currentCharacterKey]
+    if not profileName then
+        profileName = currentCharacterKey
+        local suffix = 2
+        while RandomDialogRPDB.profiles[profileName] do
+            profileName = currentCharacterKey .. " (" .. suffix .. ")"
+            suffix = suffix + 1
+        end
+        RandomDialogRPDB.profiles[profileName] = {
+            settings = { emoteWheelMode = "categories" },
+            custom = {}
+        }
+    elseif not RandomDialogRPDB.profiles[profileName] then
+        profileName = "Default"
+    end
+    return RandomDialogRP_Profiles.Activate(profileName)
+end
+
+function RandomDialogRP_Profiles.ReplaceReferences(oldName, newName)
+    for character, profileName in pairs(RandomDialogRPDB.characterProfiles or {}) do
+        if profileName == oldName then
+            RandomDialogRPDB.characterProfiles[character] = newName
+        end
+    end
 end
 
 function RandomDialogRP_Profiles.Names()

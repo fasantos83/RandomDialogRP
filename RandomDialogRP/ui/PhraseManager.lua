@@ -104,6 +104,15 @@ phraseSearchBox:SetAutoFocus(false)
 
 RandomDialogRP_ManagerSettings.CreateGeneralControls()
 local wildcardTermOptions = RandomDialogRP_ManagerSettings.wildcardTermOptions
+local settingsControls = RandomDialogRP_ManagerSettings.controls
+local languageSectionLabel = settingsControls.languageSectionLabel
+local langDropDown = settingsControls.langDropDown
+local RandomDialogRPMinimapToggle = settingsControls.minimapToggle
+local RandomDialogRPVersionChannelToggle = settingsControls.versionChannelToggle
+local wildcardSettingsTitle = settingsControls.wildcardSettingsTitle
+local wildcardSettingsHint = settingsControls.wildcardSettingsHint
+local wildcardTermLabels = settingsControls.wildcardTermLabels
+local wildcardTermFields = settingsControls.wildcardTermFields
 
 -- Input EditBox
 editBox = CreateFrame("EditBox", nil, managerFrame, "InputBoxTemplate")
@@ -297,6 +306,14 @@ settingsUtilityDivider:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 136, -465)
 settingsUtilityDivider:SetPoint("TOPRIGHT", managerFrame, "TOPRIGHT", -16, -465)
 
 RandomDialogRP_ManagerSettings.CreateWheelControls()
+local personalitySettingsTitle = settingsControls.personalitySettingsTitle
+local personalitySettingsDivider = settingsControls.personalitySettingsDivider
+local emoteWheelSettingsTitle = settingsControls.emoteWheelSettingsTitle
+local emoteWheelSettingsDivider = settingsControls.emoteWheelSettingsDivider
+local emoteWheelModeLabel = settingsControls.emoteWheelModeLabel
+local emoteWheelModeDropDown = settingsControls.emoteWheelModeDropDown
+local emoteWheelRememberPage = settingsControls.emoteWheelRememberPage
+local emoteWheelBindingHint = settingsControls.emoteWheelBindingHint
 
 local tabControls = {
     phrases = {
@@ -745,7 +762,7 @@ RefreshManagerUI = function()
     emoteWheelModeLabel:SetText(L("emoteWheelModeLabel"))
     emoteWheelRememberPage.label:SetText(L("emoteWheelRememberPage"))
     emoteWheelBindingHint:SetText(L("emoteWheelBindingHint"))
-    RefreshEmoteWheelSettingsUI()
+    RandomDialogRP_ManagerSettings.RefreshEmoteWheelSettingsUI()
     phraseSearchLabel:SetText(L("searchLabel"))
     categoryNameFieldLabel:SetText(L("categoryName"))
     categoryIconLabel:SetText(L("categoryIcon"))
@@ -855,7 +872,10 @@ StaticPopupDialogs["RANDOMDIALOGRP_RESET_CONFIRM"] = {
         end
         RandomDialogRPDB = {}
         RandomDialogRP_CustomDB = {}
-        RandomDialogRP_Profiles.ActivateCurrent()
+        if not RandomDialogRP_Profiles.ActivateCharacter() then
+            print("|cFFFF0000[RandomDialogRP]|r " .. L("characterIdentityUnavailable"))
+            return
+        end
         RandomDialogRP.Data.InitCustomDB(RandomDialogRP_Wheel.AddNewCategory)
         local _, playerClass = UnitClass("player")
         currentClass = IsClassAvailableForRace(currentRace, playerClass) and playerClass or "NONE"

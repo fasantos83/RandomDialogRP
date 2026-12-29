@@ -2,28 +2,26 @@
 eventFrame = CreateFrame("Frame")
 eventFrame:RegisterEvent("ADDON_LOADED")
 eventFrame:RegisterEvent("PLAYER_LOGIN")
+eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 initialized = false
 
 function InitializeAddon()
-    if initialized then return end
-    initialized = true
-
-    RandomDialogRP_Profiles.ActivateCurrent()
+    if initialized then return true end
+    local _, playerRaceEnglish = UnitRace("player")
+    local _, playerClass = UnitClass("player")
+    if not playerRaceEnglish or not playerClass then return false end
+    if not RandomDialogRP_Profiles.ActivateCharacter() then return false end
     RandomDialogRP.Data.InitCustomDB(RandomDialogRP_Wheel.AddNewCategory)
 
-    local _, playerRaceEnglish = UnitRace("player")
-    if playerRaceEnglish then
-        local raceUpper = string.upper(playerRaceEnglish)
-        if string.find(raceUpper, "SKYBORNE") then
-            currentRace = "Skyborne"
-            print("|cFF00FF00[RandomDialogRP]|r " .. L("autoDetected") .. " " .. currentRace)
-        elseif phraseRaceClasses[playerRaceEnglish] then
-            currentRace = playerRaceEnglish
-            print("|cFF00FF00[RandomDialogRP]|r " .. L("autoDetected") .. " " .. currentRace)
-        end
+    local raceUpper = string.upper(playerRaceEnglish)
+    if string.find(raceUpper, "SKYBORNE") then
+        currentRace = "Skyborne"
+        print("|cFF00FF00[RandomDialogRP]|r " .. L("autoDetected") .. " " .. currentRace)
+    elseif phraseRaceClasses[playerRaceEnglish] then
+        currentRace = playerRaceEnglish
+        print("|cFF00FF00[RandomDialogRP]|r " .. L("autoDetected") .. " " .. currentRace)
     end
 
-    local _, playerClass = UnitClass("player")
     if currentClass == nil then
         currentClass = IsClassAvailableForRace(currentRace, playerClass) and playerClass or "NONE"
     elseif currentClass ~= "NONE" and not IsClassAvailableForRace(currentRace, currentClass) then
@@ -42,6 +40,7 @@ function InitializeAddon()
     EnsureSelectedCategory()
     RefreshActionButtons()
 
+    frame:ClearAllPoints()
     frame:SetPoint(
         RandomDialogRPDB.panel.point,
         UIParent,
@@ -54,17 +53,28 @@ function InitializeAddon()
         MoveMinimapButton(RandomDialogRPDB.minimap.angle)
     end
     UpdateMinimapButtonVisibility()
+    initialized = true
+    return true
+end
+
+function EnsureAddonInitialized()
+    if InitializeAddon() then return true end
+    print("|cFFFF0000[RandomDialogRP]|r " .. L("characterIdentityUnavailable"))
+    return false
 end
 
 eventFrame:SetScript("OnEvent", function(self, event, addonName)
-    if event == "PLAYER_LOGIN" or addonName == "RandomDialogRP" then
-        InitializeAddon()
+    if event == "PLAYER_LOGIN" or event == "PLAYER_ENTERING_WORLD" or addonName == "RandomDialogRP" then
+        if not InitializeAddon() and event == "PLAYER_LOGIN" then
+            print("|cFFFF0000[RandomDialogRP]|r " .. L("characterIdentityUnavailable"))
+        end
     end
 end)
 
 -- Slash Commands (/rp)
 SLASH_RANDOMDIALOGRP1 = "/rp"
 SlashCmdList["RANDOMDIALOGRP"] = function(msg)
+    if not EnsureAddonInitialized() then return end
     msg = string.lower(msg or "")
     if msg == "reset" then
         ShowResetConfirmation()

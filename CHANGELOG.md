@@ -1,3 +1,20 @@
+## 4.3.2 - 2026-12-29
+
+### Added
+
+- Create a character-named profile on first login, detecting the character's
+  race and supported class while preserving existing profiles.
+
+### Changed
+
+- Fall back to Say for Group chat when solo and for Whisper without a target.
+- Remember each character's selected profile and allow profiles to be shared.
+- Refactored settings controls and their tests.
+
+### Fixed
+
+- Avoid saving wildcard settings when the manager refreshes their fields.
+
 ## 4.3.1 - 2026-12-09
 
 ### Added

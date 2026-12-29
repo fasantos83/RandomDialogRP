@@ -414,6 +414,7 @@ renameProfileBtn:SetScript("OnClick", function()
     RandomDialogRPDB.profiles[name] = RandomDialogRPDB.profiles[oldName]
     RandomDialogRPDB.profiles[name].name = name
     RandomDialogRPDB.profiles[oldName] = nil
+    RandomDialogRP_Profiles.ReplaceReferences(oldName, name)
     if RandomDialogRPDB.activeProfile == oldName then RandomDialogRPDB.activeProfile = name end
     selectedProfileName = name
     RefreshProfileUI()
@@ -446,6 +447,7 @@ StaticPopupDialogs["RANDOMDIALOGRP_DELETE_PROFILE_CONFIRM"] = {
         end
 
         RandomDialogRPDB.profiles[name] = nil
+        RandomDialogRP_Profiles.ReplaceReferences(name, "Default")
         if selectedProfileName == name then
             selectedProfileName = "Default"
         end

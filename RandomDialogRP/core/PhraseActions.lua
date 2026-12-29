@@ -69,11 +69,9 @@ function RandomDialogRP.ExecuteRP(category)
     local targetMatches = TargetMatchesCategory(targetType)
     local channel = RandomDialogRPDB.chatChannel or "SAY"
     if channel == "GROUP" then
-        channel = RandomDialogRP.GetGroupChannel()
-        if not channel then
-            print("|cFFFF0000[RandomDialogRP]|r " .. L("groupRequired"))
-            return
-        end
+        channel = RandomDialogRP.GetGroupChannel() or "SAY"
+    elseif channel == "WHISPER" and not UnitExists("target") then
+        channel = "SAY"
     end
     if not targetMatches and channel == "WHISPER" then
         print("|cFFFF0000[RandomDialogRP]|r " .. L("categoryTargetWhisperMismatch"))

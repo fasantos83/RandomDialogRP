@@ -38,7 +38,10 @@ local function newFrame()
                     updateScript(event)
                 end
             elseif key == "SetText" then
-                return function(_, text) self.text = text end
+                return function(_, text)
+                    self.text = text
+                    if self.scripts.OnTextChanged then self.scripts.OnTextChanged(self, false) end
+                end
             elseif key == "GetText" then
                 return function() return rawget(self, "text") or "" end
             elseif key == "CreateFontString" then

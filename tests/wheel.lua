@@ -2,6 +2,9 @@ local mock = dofile("tests\\support\\ui_mock.lua")
 local namedFrames = mock.namedFrames
 local sent, performedEmotes, findDivider = mock.sent, mock.performedEmotes, mock.findDivider
 mock.loadUI()
+local settingsControls = RandomDialogRP_ManagerSettings.controls
+local emoteWheelModeDropDown = settingsControls.emoteWheelModeDropDown
+local emoteWheelRememberPage = settingsControls.emoteWheelRememberPage
 
 local original = RandomDialogRP_CustomDB.Default.greeting
 RandomDialogRP_CustomDB.Default.renamed = original
@@ -164,10 +167,10 @@ mainModeButton.scripts.OnClick()
 assert(RandomDialogRPDB.emoteWheelMode == "emotes")
 assert(wheelModeButton:GetText() == L("emoteWheelEmotes"))
 assert(namedFrames.RandomDialogRPMainEmoteButton1 == firstMainEmote)
-EmoteWheelModeDropDown_OnClick({ value = "categories" })
+RandomDialogRP_Wheel.SetMode("categories")
 assert(mainModeButton:GetText() == L("emoteWheelCategories"))
 assert(wheelModeButton:GetText() == L("emoteWheelCategories"))
-EmoteWheelModeDropDown_OnClick({ value = "emotes" })
+RandomDialogRP_Wheel.SetMode("emotes")
 assert(firstWheelOption:GetText() == "AGREE")
 assert(namedFrames.RandomDialogRPEmoteWheelOption10:GetText() == "CACKLE")
 local topY = firstWheelOption.point[5]
@@ -350,7 +353,7 @@ local savedRefreshProfileUI = RefreshProfileUI
 RefreshProfileUI = function() end
 SetManagerTab("settings")
 RefreshProfileUI = savedRefreshProfileUI
-RefreshEmoteWheelSettingsUI()
+RandomDialogRP_ManagerSettings.RefreshEmoteWheelSettingsUI()
 assert(emoteWheelRememberPage:IsShown() and emoteWheelRememberPage.label:IsShown())
 assert(not emoteWheelRememberPage:GetChecked())
 RandomDialogRP_ToggleEmoteWheel()
@@ -365,7 +368,7 @@ emoteWheelRememberPage:SetChecked(true)
 local savesBeforeToggle = mock.saveCount()
 emoteWheelRememberPage.scripts.OnClick(emoteWheelRememberPage)
 assert(RandomDialogRPDB.emoteWheel.rememberPage and mock.saveCount() == savesBeforeToggle + 1)
-RefreshEmoteWheelSettingsUI()
+RandomDialogRP_ManagerSettings.RefreshEmoteWheelSettingsUI()
 assert(emoteWheelRememberPage:GetChecked())
 RandomDialogRP_ToggleEmoteWheel()
 nextWheelPage.scripts.OnClick()

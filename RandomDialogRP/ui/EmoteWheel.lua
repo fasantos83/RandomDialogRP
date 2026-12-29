@@ -348,7 +348,9 @@ function RandomDialogRP_Wheel.SetMode(mode)
     assert(mode == "categories" or mode == "emotes", "Unknown wheel mode: " .. tostring(mode))
     RandomDialogRPDB.emoteWheelMode = mode
     RandomDialogRP_Profiles.SaveActive()
-    if RefreshEmoteWheelSettingsUI then RefreshEmoteWheelSettingsUI() end
+    if RandomDialogRP_ManagerSettings and RandomDialogRP_ManagerSettings.RefreshEmoteWheelSettingsUI then
+        RandomDialogRP_ManagerSettings.RefreshEmoteWheelSettingsUI()
+    end
     RefreshActionButtons()
     RandomDialogRP_Wheel.Refresh()
 end

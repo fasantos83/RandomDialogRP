@@ -25,8 +25,9 @@ function SetMinimapButtonVisible(visible)
     RandomDialogRPDB.minimap.visible = not not visible
     RandomDialogRP_Profiles.SaveActive()
     UpdateMinimapButtonVisibility()
-    if RandomDialogRPMinimapToggle then
-        RandomDialogRPMinimapToggle:SetChecked(visible)
+    local minimapToggle = RandomDialogRP_ManagerSettings.controls.minimapToggle
+    if minimapToggle then
+        minimapToggle:SetChecked(visible)
     end
 end
 
@@ -41,6 +42,7 @@ borderTexture:SetPoint("CENTER", RandomDialogRPMinimapButton, "CENTER", 11, -11)
 borderTexture:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
 
 RandomDialogRPMinimapButton:SetScript("OnDragStart", function(self)
+    if not EnsureAddonInitialized() then return end
     self:SetScript("OnUpdate", function()
         local cx, cy = Minimap:GetCenter()
         local x, y = GetCursorPosition()
@@ -58,6 +60,7 @@ end)
 
 RandomDialogRPMinimapButton:SetScript("OnClick", function(self, button)
     if button == "LeftButton" then
+        if not EnsureAddonInitialized() then return end
         local frame = _G.RandomDialogRPFrame
         if frame:IsShown() then frame:Hide() else frame:Show() end
     end

@@ -2,6 +2,16 @@ local mock = dofile("tests\\support\\ui_mock.lua")
 local namedFrames, newFrame, createdFrames = mock.namedFrames, mock.newFrame, mock.createdFrames
 local sent, findDivider = mock.sent, mock.findDivider
 mock.loadUI()
+local settingsControls = RandomDialogRP_ManagerSettings.controls
+local langDropDown = settingsControls.langDropDown
+local RandomDialogRPMinimapToggle = settingsControls.minimapToggle
+local RandomDialogRPVersionChannelToggle = settingsControls.versionChannelToggle
+local wildcardSettingsTitle = settingsControls.wildcardSettingsTitle
+local wildcardSettingsHint = settingsControls.wildcardSettingsHint
+local wildcardTermFields = settingsControls.wildcardTermFields
+local personalitySettingsDivider = settingsControls.personalitySettingsDivider
+local emoteWheelSettingsTitle = settingsControls.emoteWheelSettingsTitle
+local emoteWheelModeDropDown = settingsControls.emoteWheelModeDropDown
 
 local mockFrame = newFrame()
 local events = {}
@@ -36,7 +46,9 @@ assert(wildcardTermFields.shift:GetParent() == wildcardsContent)
 assert(phrasesContent:IsShown() and not categoriesContent:IsShown())
 RandomDialogRP.Manager.category = "greeting"
 RandomDialogRPDB.emoteWheelMode = "categories"
+local savesBeforeRefresh = mock.saveCount()
 RefreshManagerUI()
+assert(mock.saveCount() == savesBeforeRefresh)
 assert(emoteWheelSettingsTitle:GetText() == L("emoteWheelSettingsTitle"))
 assert(wildcardSettingsTitle:GetText() == L("wildcardSettingsTitle"))
 assert(wildcardTermFields.default:GetText() == "friend")
@@ -177,13 +189,15 @@ assert(contentDivider.point[5] > editBox.point[5])
 assert(phrasePersonalityDropDown:IsShown() and catDropDown:IsShown())
 assert(not categoryNameBox:IsShown() and not categoryTargetDropDown:IsShown())
 RefreshProfileUI = savedRefreshProfileUI
+local savesBeforeWildcardEdit = mock.saveCount()
 wildcardTermFields.shift:SetText("friends")
-wildcardTermFields.shift.scripts.OnTextChanged(wildcardTermFields.shift)
+wildcardTermFields.shift.scripts.OnTextChanged(wildcardTermFields.shift, true)
 assert(RandomDialogRPDB.wildcardTerms.shift == "friends")
-EmoteWheelModeDropDown_OnClick({ value = "emotes" })
+assert(mock.saveCount() == savesBeforeWildcardEdit + 1)
+RandomDialogRP_Wheel.SetMode("emotes")
 assert(RandomDialogRPDB.emoteWheelMode == "emotes")
 assert(emoteWheelModeDropDown.text == L("emoteWheelEmotes"))
-EmoteWheelModeDropDown_OnClick({ value = "categories" })
+RandomDialogRP_Wheel.SetMode("categories")
 categoryNameBox:SetText("greeting")
 local original = RandomDialogRP_CustomDB.Default.greeting
 local originalPrint = print

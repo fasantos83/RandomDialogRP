@@ -163,8 +163,8 @@ end
 IsInRaid = function() return group.raid == true end
 local groupMessages = {}
 local originalSend = SendChatMessage
-SendChatMessage = function(message, channel)
-    table.insert(groupMessages, { message = message, channel = channel })
+SendChatMessage = function(message, channel, language, target)
+    table.insert(groupMessages, { message = message, channel = channel, target = target })
 end
 math.random = function(minimum) return minimum or 0.1 end
 local function checkGroupChannel(state, expected)
@@ -178,6 +178,8 @@ end
 checkGroupChannel({ party = true }, "PARTY")
 checkGroupChannel({ raid = true }, "RAID")
 checkGroupChannel({ party = true, raid = true, instance = true }, "INSTANCE_CHAT")
+checkGroupChannel({}, "SAY")
+assert(RandomDialogRPDB.chatChannel == "GROUP")
 category.targetType = "friendly"
 UnitExists = function() return true end
 UnitIsFriend = function() return false end
@@ -185,15 +187,32 @@ emotesBefore = #performedEmotes
 checkGroupChannel({ party = true }, "PARTY")
 assert(#performedEmotes == emotesBefore)
 
-group = {}
+RandomDialogRPDB.chatChannel = "WHISPER"
+UnitExists = function() return false end
+modifierState = { shift = true }
 local messagesBefore = #groupMessages
 emotesBefore = #performedEmotes
+RandomDialogRP.ExecuteRP("renamed")
+assert(#groupMessages == messagesBefore + 1 and #performedEmotes == emotesBefore + 1)
+assert(groupMessages[#groupMessages].message == "Hello, friends!")
+assert(groupMessages[#groupMessages].channel == "SAY")
+assert(RandomDialogRPDB.chatChannel == "WHISPER")
+
+category.targetType = "all"
+UnitExists = function() return true end
+UnitIsPlayer = function() return true end
+UnitFullName = function() return "Lysa", "Realm" end
+RandomDialogRP.ExecuteRP("renamed")
+assert(groupMessages[#groupMessages].channel == "WHISPER")
+assert(groupMessages[#groupMessages].target == "Lysa-Realm")
+UnitIsPlayer = function() return false end
+messagesBefore = #groupMessages
 messages = {}
 print = function(message) table.insert(messages, message) end
 RandomDialogRP.ExecuteRP("renamed")
 print = originalPrint
-assert(#groupMessages == messagesBefore and #performedEmotes == emotesBefore)
-assert(#messages == 1 and string.find(messages[1], L("groupRequired"), 1, true))
+assert(#groupMessages == messagesBefore)
+assert(#messages == 1 and string.find(messages[1], L("whisperPlayerRequired"), 1, true))
 
 RandomDialogRP_CustomDB.Default.groupRepeat = {
     classes = { MAGE = { phrases = { "First", "Second" } } },
@@ -204,19 +223,19 @@ local draws = 0
 math.random = function(minimum)
     if not minimum then return 0.1 end
     draws = draws + 1
-    return draws < 3 and 1 or 2
+    return draws % 2 == 1 and 1 or 2
 end
+RandomDialogRPDB.chatChannel = "GROUP"
 group = { party = true }
 RandomDialogRP.ExecuteRP("groupRepeat")
 assert(groupMessages[#groupMessages].message == "First")
 group = {}
-print = function() end
-RandomDialogRP.ExecuteRP("groupRepeat")
-print = originalPrint
-assert(draws == 1)
-group = { party = true }
 RandomDialogRP.ExecuteRP("groupRepeat")
 assert(groupMessages[#groupMessages].message == "Second")
+assert(groupMessages[#groupMessages].channel == "SAY")
+group = { party = true }
+RandomDialogRP.ExecuteRP("groupRepeat")
+assert(groupMessages[#groupMessages].message == "First" and draws == 3)
 math.random = originalRandom
 SendChatMessage = originalSend
 

@@ -5,6 +5,7 @@ frame:SetFrameStrata("MEDIUM")
 frame:SetMovable(true)
 frame:EnableMouse(true)
 frame:SetClampedToScreen(true)
+frame:SetPoint("CENTER", UIParent, "CENTER", 0, -100)
 RegisterResponsiveFrame(frame)
 frame:Hide()
 

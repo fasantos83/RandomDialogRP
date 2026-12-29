@@ -6,78 +6,88 @@ local wildcardTermOptions = {
     { key = "alt", label = "wildcardAltLabel" }
 }
 
-RandomDialogRP_ManagerSettings = { wildcardTermOptions = wildcardTermOptions }
+local emoteWheelModeOptions = {
+    { value = "categories", label = "emoteWheelCategories" },
+    { value = "emotes", label = "emoteWheelEmotes" }
+}
+
+RandomDialogRP_ManagerSettings = {
+    wildcardTermOptions = wildcardTermOptions,
+    controls = {}
+}
+local controls = RandomDialogRP_ManagerSettings.controls
 
 function RandomDialogRP_ManagerSettings.CreateGeneralControls()
-    languageSectionLabel = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    languageSectionLabel:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 20, -75)
+    controls.languageSectionLabel = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    controls.languageSectionLabel:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 20, -75)
 
-    langDropDown = CreateFrame("Frame", "RandomDialogRPLangDropDown", managerFrame, "UIDropDownMenuTemplate")
-    langDropDown:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 8, -85)
-    UIDropDownMenu_SetWidth(langDropDown, 80)
+    controls.langDropDown = CreateFrame("Frame", "RandomDialogRPLangDropDown", managerFrame, "UIDropDownMenuTemplate")
+    controls.langDropDown:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 8, -85)
+    UIDropDownMenu_SetWidth(controls.langDropDown, 80)
 
-    RandomDialogRPMinimapToggle = CreateFrame(
+    controls.minimapToggle = CreateFrame(
         "CheckButton",
         "RandomDialogRPMinimapToggle",
         managerFrame,
         "UICheckButtonTemplate"
     )
-    RandomDialogRPMinimapToggle:SetSize(26, 26)
-    RandomDialogRPMinimapToggle:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 295, -80)
-    RandomDialogRPMinimapToggle.label = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    RandomDialogRPMinimapToggle.label:SetPoint("LEFT", RandomDialogRPMinimapToggle, "RIGHT", 2, 0)
-    RandomDialogRPMinimapToggle:SetScript("OnClick", function(self)
+    controls.minimapToggle:SetSize(26, 26)
+    controls.minimapToggle:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 295, -80)
+    controls.minimapToggle.label = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    controls.minimapToggle.label:SetPoint("LEFT", controls.minimapToggle, "RIGHT", 2, 0)
+    controls.minimapToggle:SetScript("OnClick", function(self)
         SetMinimapButtonVisible(self:GetChecked())
     end)
 
-    RandomDialogRPVersionChannelToggle = CreateFrame(
+    controls.versionChannelToggle = CreateFrame(
         "CheckButton", "RandomDialogRPVersionChannelToggle", managerFrame, "UICheckButtonTemplate"
     )
-    RandomDialogRPVersionChannelToggle:SetSize(26, 26)
-    RandomDialogRPVersionChannelToggle.label = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    RandomDialogRPVersionChannelToggle.label:SetPoint("LEFT", RandomDialogRPVersionChannelToggle, "RIGHT", 2, 0)
-    RandomDialogRPVersionChannelToggle:SetScript("OnClick", function(self)
+    controls.versionChannelToggle:SetSize(26, 26)
+    controls.versionChannelToggle.label = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    controls.versionChannelToggle.label:SetPoint("LEFT", controls.versionChannelToggle, "RIGHT", 2, 0)
+    controls.versionChannelToggle:SetScript("OnClick", function(self)
         RandomDialogRP_VersionCheck.SetSharedChannel(self:GetChecked() and true or false)
     end)
-    RandomDialogRPVersionChannelToggle:SetScript("OnEnter", function(self)
+    controls.versionChannelToggle:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetText(L("versionChannelToggle"))
         GameTooltip:AddLine(L("versionChannelTooltip"), 1, 1, 1, true)
         GameTooltip:Show()
     end)
-    RandomDialogRPVersionChannelToggle:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    controls.versionChannelToggle:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
-    wildcardSettingsTitle = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    wildcardSettingsHint = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    wildcardSettingsHint:SetWidth(490)
-    wildcardSettingsHint:SetJustifyH("LEFT")
-    wildcardSettingsHint:SetWordWrap(true)
+    controls.wildcardSettingsTitle = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    controls.wildcardSettingsHint = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    controls.wildcardSettingsHint:SetWidth(490)
+    controls.wildcardSettingsHint:SetJustifyH("LEFT")
+    controls.wildcardSettingsHint:SetWordWrap(true)
 
-    wildcardTermLabels = {}
-    wildcardTermFields = {}
+    controls.wildcardTermLabels = {}
+    controls.wildcardTermFields = {}
     for _, option in ipairs(wildcardTermOptions) do
         local key = option.key
         local label = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         label:SetText(L(option.label))
-        wildcardTermLabels[key] = label
+        controls.wildcardTermLabels[key] = label
 
         local field = CreateFrame("EditBox", nil, managerFrame, "InputBoxTemplate")
         field:SetSize(250, 22)
         field:SetAutoFocus(false)
-        field:SetScript("OnTextChanged", function(self)
+        field:SetScript("OnTextChanged", function(self, userInput)
+            if not userInput then return end
             if type(RandomDialogRPDB.wildcardTerms) ~= "table" then
                 RandomDialogRPDB.wildcardTerms = {}
             end
             RandomDialogRPDB.wildcardTerms[key] = self:GetText() or ""
             RandomDialogRP_Profiles.SaveActive()
         end)
-        wildcardTermFields[key] = field
+        controls.wildcardTermFields[key] = field
     end
 
-    function LangDropDown_OnClick(self)
+    local function onLanguageSelected(self)
         RandomDialogRPDB.language = self.value
-        UIDropDownMenu_SetSelectedValue(langDropDown, RandomDialogRPDB.language)
-        UIDropDownMenu_SetText(langDropDown, RandomDialogRPDB.language == "ptBR" and "Português" or "English")
+        UIDropDownMenu_SetSelectedValue(controls.langDropDown, RandomDialogRPDB.language)
+        UIDropDownMenu_SetText(controls.langDropDown, RandomDialogRPDB.language == "ptBR" and "Português" or "English")
         RefreshMainPanelLabels()
         RefreshChatChannelDropDown()
         RefreshManagerUI()
@@ -85,102 +95,101 @@ function RandomDialogRP_ManagerSettings.CreateGeneralControls()
         if RefreshPersonalityUI then RefreshPersonalityUI() end
     end
 
-    function LangDropDown_Initialize(self, level)
+    local function initializeLanguageDropDown(self, level)
         local info = UIDropDownMenu_CreateInfo()
         info.text = "English"
         info.value = "enUS"
-        info.func = LangDropDown_OnClick
+        info.func = onLanguageSelected
         info.checked = (RandomDialogRPDB.language == "enUS")
         UIDropDownMenu_AddButton(info, level)
 
         info = UIDropDownMenu_CreateInfo()
         info.text = "Português"
         info.value = "ptBR"
-        info.func = LangDropDown_OnClick
+        info.func = onLanguageSelected
         info.checked = (RandomDialogRPDB.language == "ptBR")
         UIDropDownMenu_AddButton(info, level)
     end
-    UIDropDownMenu_Initialize(langDropDown, LangDropDown_Initialize)
+    UIDropDownMenu_Initialize(controls.langDropDown, initializeLanguageDropDown)
 end
 
 function RandomDialogRP_ManagerSettings.CreateWheelControls()
-    personalitySettingsTitle = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    personalitySettingsTitle:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 145, -379)
-    personalitySettingsTitle:SetText(L("personalitySettingsTitle"))
+    controls.personalitySettingsTitle = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    controls.personalitySettingsTitle:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 145, -379)
+    controls.personalitySettingsTitle:SetText(L("personalitySettingsTitle"))
 
-    personalitySettingsDivider = managerFrame:CreateTexture(nil, "ARTWORK")
-    personalitySettingsDivider:SetColorTexture(0.36, 0.32, 0.17, 0.75)
-    personalitySettingsDivider:SetHeight(1)
-    personalitySettingsDivider:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 136, -370)
-    personalitySettingsDivider:SetPoint("TOPRIGHT", managerFrame, "TOPRIGHT", -16, -370)
+    controls.personalitySettingsDivider = managerFrame:CreateTexture(nil, "ARTWORK")
+    controls.personalitySettingsDivider:SetColorTexture(0.36, 0.32, 0.17, 0.75)
+    controls.personalitySettingsDivider:SetHeight(1)
+    controls.personalitySettingsDivider:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 136, -370)
+    controls.personalitySettingsDivider:SetPoint("TOPRIGHT", managerFrame, "TOPRIGHT", -16, -370)
 
-    emoteWheelSettingsTitle = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    emoteWheelSettingsTitle:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 500, -174)
+    controls.emoteWheelSettingsTitle = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    controls.emoteWheelSettingsTitle:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 500, -174)
 
-    emoteWheelSettingsDivider = managerFrame:CreateTexture(nil, "ARTWORK")
-    emoteWheelSettingsDivider:SetColorTexture(0.36, 0.32, 0.17, 0.75)
-    emoteWheelSettingsDivider:SetWidth(1)
-    emoteWheelSettingsDivider:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 486, -163)
-    emoteWheelSettingsDivider:SetPoint("BOTTOMLEFT", managerFrame, "TOPLEFT", 486, -365)
+    controls.emoteWheelSettingsDivider = managerFrame:CreateTexture(nil, "ARTWORK")
+    controls.emoteWheelSettingsDivider:SetColorTexture(0.36, 0.32, 0.17, 0.75)
+    controls.emoteWheelSettingsDivider:SetWidth(1)
+    controls.emoteWheelSettingsDivider:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 486, -163)
+    controls.emoteWheelSettingsDivider:SetPoint("BOTTOMLEFT", managerFrame, "TOPLEFT", 486, -365)
 
-    emoteWheelModeLabel = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    emoteWheelModeLabel:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 500, -204)
+    controls.emoteWheelModeLabel = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    controls.emoteWheelModeLabel:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 500, -204)
 
-    emoteWheelModeDropDown = CreateFrame(
+    controls.emoteWheelModeDropDown = CreateFrame(
         "Frame",
         "RandomDialogRPEmoteWheelModeDropDown",
         managerFrame,
         "UIDropDownMenuTemplate"
     )
-    emoteWheelModeDropDown:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 490, -213)
-    UIDropDownMenu_SetWidth(emoteWheelModeDropDown, 145)
+    controls.emoteWheelModeDropDown:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 490, -213)
+    UIDropDownMenu_SetWidth(controls.emoteWheelModeDropDown, 145)
 
-    emoteWheelRememberPage = CreateFrame(
+    controls.emoteWheelRememberPage = CreateFrame(
         "CheckButton", "RandomDialogRPEmoteWheelRememberPage", managerFrame, "UICheckButtonTemplate"
     )
-    emoteWheelRememberPage:SetSize(26, 26)
-    emoteWheelRememberPage:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 496, -253)
-    emoteWheelRememberPage.label = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    emoteWheelRememberPage.label:SetPoint("LEFT", emoteWheelRememberPage, "RIGHT", 2, 0)
-    emoteWheelRememberPage.label:SetWidth(135)
-    emoteWheelRememberPage.label:SetJustifyH("LEFT")
-    emoteWheelRememberPage.label:SetWordWrap(true)
-    emoteWheelRememberPage:SetScript("OnClick", function(self)
+    controls.emoteWheelRememberPage:SetSize(26, 26)
+    controls.emoteWheelRememberPage:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 496, -253)
+    controls.emoteWheelRememberPage.label = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    controls.emoteWheelRememberPage.label:SetPoint("LEFT", controls.emoteWheelRememberPage, "RIGHT", 2, 0)
+    controls.emoteWheelRememberPage.label:SetWidth(135)
+    controls.emoteWheelRememberPage.label:SetJustifyH("LEFT")
+    controls.emoteWheelRememberPage.label:SetWordWrap(true)
+    controls.emoteWheelRememberPage:SetScript("OnClick", function(self)
         RandomDialogRP_Wheel.SetRememberPage(self:GetChecked() and true or false)
     end)
 
-    emoteWheelBindingHint = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    emoteWheelBindingHint:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 500, -289)
-    emoteWheelBindingHint:SetWidth(165)
-    emoteWheelBindingHint:SetJustifyH("LEFT")
-    emoteWheelBindingHint:SetWordWrap(true)
+    controls.emoteWheelBindingHint = managerFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    controls.emoteWheelBindingHint:SetPoint("TOPLEFT", managerFrame, "TOPLEFT", 500, -289)
+    controls.emoteWheelBindingHint:SetWidth(165)
+    controls.emoteWheelBindingHint:SetJustifyH("LEFT")
+    controls.emoteWheelBindingHint:SetWordWrap(true)
 
-    function EmoteWheelModeDropDown_OnClick(self)
+    local function onEmoteWheelModeSelected(self)
         RandomDialogRP_Wheel.SetMode(self.value)
     end
 
-    function EmoteWheelModeDropDown_Initialize(self, level)
-        for _, option in ipairs({
-            { value = "categories", label = "emoteWheelCategories" },
-            { value = "emotes", label = "emoteWheelEmotes" }
-        }) do
+    local function initializeEmoteWheelModeDropDown(self, level)
+        for _, option in ipairs(emoteWheelModeOptions) do
             local info = UIDropDownMenu_CreateInfo()
             info.text = L(option.label)
             info.value = option.value
-            info.func = EmoteWheelModeDropDown_OnClick
+            info.func = onEmoteWheelModeSelected
             info.checked = RandomDialogRPDB.emoteWheelMode == option.value
             UIDropDownMenu_AddButton(info, level)
         end
     end
-    UIDropDownMenu_Initialize(emoteWheelModeDropDown, EmoteWheelModeDropDown_Initialize)
+    UIDropDownMenu_Initialize(controls.emoteWheelModeDropDown, initializeEmoteWheelModeDropDown)
 
-    function RefreshEmoteWheelSettingsUI()
+    RandomDialogRP_ManagerSettings.RefreshEmoteWheelSettingsUI = function()
         local mode = RandomDialogRPDB.emoteWheelMode == "emotes" and "emotes" or "categories"
-        UIDropDownMenu_SetSelectedValue(emoteWheelModeDropDown, mode)
+        UIDropDownMenu_SetSelectedValue(controls.emoteWheelModeDropDown, mode)
         UIDropDownMenu_SetText(
-            emoteWheelModeDropDown,
+            controls.emoteWheelModeDropDown,
             L(mode == "emotes" and "emoteWheelEmotes" or "emoteWheelCategories")
         )
-        emoteWheelRememberPage:SetChecked(RandomDialogRPDB.emoteWheel and RandomDialogRPDB.emoteWheel.rememberPage == true)
+        controls.emoteWheelRememberPage:SetChecked(
+            RandomDialogRPDB.emoteWheel and RandomDialogRPDB.emoteWheel.rememberPage == true
+        )
     end
 end
